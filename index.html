@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Film Kulübü</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JK4YNXH2G7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-JK4YNXH2G7');
+</script>
+<style>
+:root{
+  --bg:#08080e;
+  --sur:#0f0f1a;
+  --sur2:#161623;
+  --bdr:#252538;
+  --gld:#d4a843;
+  --gld2:#f0c866;
+  --gld3:rgba(212,168,67,.12);
+  --grn:#3dba7e;
+  --txt:#ece9e2;
+  --mut:#5a5870;
+  --acc:#8b7cf8;
+  --red:#d64e4e;
+  --film-red:#c0392b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+
+/* Sinematik arka plan */
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Outfit',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212,168,67,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 80%, rgba(139,124,248,.04) 0%, transparent 50%);
+}
+
+/* Film şeridi dekorasyonu */
+body::before{
+  content:'';
+  position:fixed;
+  top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg, transparent, var(--gld), var(--gld2), var(--gld), transparent);
+  opacity:.6;
+  z-index:100;
+}
+
+.screen{display:none;}.screen.active{display:block;}
+#s-loading.active{display:flex;flex-direction:column;}
+
+/* Header — sinematik başlık */
+.hdr{
+  text-align:center;
+  padding:48px 16px 24px;
+  position:relative;
+}
+.hdr::after{
+  content:'';
+  position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:60px;height:1px;
+  background:linear-gradient(90deg, transparent, var(--gld), transparent);
+}
+.eyebrow{
+  font-family:'Outfit',sans-serif;
+  font-size:9px;letter-spacing:6px;text-transform:uppercase;
+  color:var(--gld);margin-bottom:12px;opacity:.9;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.eyebrow::before,.eyebrow::after{content:'';width:20px;height:1px;background:var(--gld);opacity:.5;}
+.hdr h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(38px,9vw,72px);
+  font-weight:700;line-height:.9;
+  letter-spacing:-1px;
+}
+.hdr h1 em{font-style:italic;color:var(--gld);}
+.hdr p{margin-top:14px;color:var(--mut);font-size:13px;font-weight:300;letter-spacing:.3px;}
+
+.wrap{max-width:600px;margin:0 auto;padding:0 16px 80px;}
+
+/* Kartlar — derin, katmanlı */
+.card{
+  background:var(--sur);
+  border:1px solid var(--bdr);
+  border-radius:16px;
+  padding:22px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .3s;
+}
+.card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(212,168,67,.2), transparent);
+}
+.card:hover{border-color:rgba(212,168,67,.2);}
+
+label{
+  display:block;font-size:9px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--mut);margin-bottom:8px;
+  font-weight:500;
+}
+
+input[type=text],input[type=number],input[type=email],input[type=password]{
+  width:100%;
+  background:var(--sur2);
+  border:1px solid var(--bdr);
+  border-radius:10px;
+  padding:12px 16px;
+  color:var(--txt);
+  font-family:'Outfit',sans-serif;
+  font-size:14px;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+input:focus{border-color:var(--gld);box-shadow:0 0 0 3px rgba(212,168,67,.08);}
+input::placeholder{color:var(--mut);}
+
+/* Butonlar */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 26px;border-radius:10px;border:none;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;
+  transition:all .25s;width:100%;letter-spacing:.3px;
+}
+.bg{
+  background:linear-gradient(135deg, var(--gld), var(--gld2));
+  color:#08080e;
+  box-shadow:0 4px 20px rgba(212,168,67,.2);
+}
+.bg:hover{
+  background:linear-gradient(135deg, var(--gld2), var(--gld));
+  box-shadow:0 6px 28px rgba(212,168,67,.3);
+  transform:translateY(-1px);
+}
+.bg:active{transform:translateY(0);}
+.bo{
+  background:transparent;
+  border:1px solid var(--bdr);
+  color:var(--txt);
+}
+.bo:hover{border-color:var(--gld);color:var(--gld);background:var(--gld3);}
+.bg:disabled,.bo:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-sm{width:auto;padding:9px 18px;font-size:12px;}
+
+/* Section titles */
+.stitle{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-weight:600;
+  margin-bottom:16px;padding-bottom:12px;
+  border-bottom:1px solid var(--bdr);
+  letter-spacing:.3px;
+}
+
+.al{padding:12px 16px;border-radius:10px;font-size:12px;margin-bottom:12px;line-height:1.6;}
+.ag{background:rgba(61,186,126,.08);border:1px solid rgba(61,186,126,.25);color:var(--grn);}
+.aw{background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.25);color:var(--gld);}
+.div{height:1px;background:var(--bdr);margin:18px 0;}
+
+/* Oda kodu — sinema bileti stili */
+.room-code{
+  font-family:'Cormorant Garamond',serif;
+  font-size:52px;font-weight:700;
+  color:var(--gld);letter-spacing:12px;text-align:center;
+  padding:24px;
+  background:linear-gradient(135deg, rgba(212,168,67,.06), rgba(212,168,67,.02));
+  border:1px solid rgba(212,168,67,.3);
+  border-radius:14px;margin:16px 0;
+  position:relative;
+  text-shadow:0 0 40px rgba(212,168,67,.2);
+}
+.room-code::before,.room-code::after{
+  content:'✦';position:absolute;top:50%;transform:translateY(-50%);
+  color:rgba(212,168,67,.3);font-size:14px;
+}
+.room-code::before{left:16px;}
+.room-code::after{right:16px;}
+.room-code-sm{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:600;
+  color:var(--gld);letter-spacing:5px;
+}
+
+/* Oyuncu listesi */
+.player-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 14px;
+  background:var(--sur2);
+  border-radius:10px;margin-bottom:8px;
+  border:1px solid transparent;
+  transition:border-color .2s;
+}
+.player-item:hover{border-color:var(--bdr);}
+.player-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg, var(--sur), var(--bdr));
+  border:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+}
+.player-name{flex:1;font-size:13px;font-weight:400;}
+
+/* Badges */
+.badge{padding:3px 9px;border-radius:20px;font-size:9px;font-weight:600;letter-spacing:.5px;}
+.badge-gold{background:rgba(212,168,67,.12);color:var(--gld);border:1px solid rgba(212,168,67,.25);}
+.badge-acc{background:rgba(139,124,248,.12);color:var(--acc);border:1px solid rgba(139,124,248,.25);}
+
+/* Film kartları */
+.fc{
+  background:var(--sur);
+  border:1px solid var(--bdr);
+  border-radius:13px;padding:14px;
+  margin-bottom:10px;
+  transition:border-color .25s, transform .2s;
+}
+.fc:hover{border-color:rgba(212,168,67,.2);transform:translateX(2px);}
+.fch{display:flex;gap:12px;align-items:flex-start;}
+.fpo{
+  width:48px;height:70px;border-radius:7px;
+  object-fit:cover;background:var(--sur2);
+  flex-shrink:0;border:1px solid var(--bdr);
+}
+.fpl{
+  width:48px;height:70px;border-radius:7px;
+  background:var(--sur2);flex-shrink:0;
+  border:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.fi{flex:1;}
+.ft{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;margin-bottom:2px;line-height:1.2;}
+.fm{font-size:11px;color:var(--mut);font-weight:300;}
+.fib{
+  display:inline-flex;background:#e8a000;color:#000;
+  border-radius:4px;padding:2px 6px;font-size:9px;font-weight:700;
+  margin-top:4px;letter-spacing:.3px;
+}
+.fp{font-size:10px;color:var(--acc);margin-top:3px;letter-spacing:.2px;}
+.fls{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
+.lb{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:4px 9px;border-radius:5px;font-size:9px;
+  text-decoration:none;border:1px solid var(--bdr);
+  color:var(--mut);transition:all .2s;cursor:pointer;
+  background:none;font-family:inherit;letter-spacing:.3px;
+}
+.lb:hover{border-color:var(--gld);color:var(--gld);}
+
+/* Arama */
+.sw{position:relative;margin-bottom:8px;}
+.sw input{padding-left:38px;}
+.si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px;pointer-events:none;}
+.sr{background:var(--sur2);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;margin-top:6px;}
+.sri{display:flex;align-items:center;gap:10px;padding:10px 13px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--bdr);}
+.sri:last-child{border-bottom:none;}
+.sri:hover{background:var(--sur);}
+
+/* Oy barı */
+.vote-bar{height:5px;border-radius:3px;background:var(--bdr);margin-top:9px;overflow:hidden;}
+.vote-fill{height:100%;background:linear-gradient(90deg, var(--gld), var(--gld2));border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+.vote-info{display:flex;justify-content:space-between;margin-top:5px;}
+.vote-count{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--gld);}
+.vote-names{font-size:10px;color:var(--mut);}
+
+/* Puan slider */
+.siw{display:flex;align-items:center;gap:12px;}
+.siw input[type=range]{
+  flex:1;-webkit-appearance:none;
+  height:3px;
+  background:var(--bdr);border-radius:2px;outline:none;
+}
+.siw input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;
+  border-radius:50%;
+  background:linear-gradient(135deg, var(--gld), var(--gld2));
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(212,168,67,.3);
+}
+.sd{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--gld);min-width:42px;text-align:center;}
+
+/* Kazanan banner */
+.wb{
+  background:linear-gradient(135deg,#110d00,#1e1500,#110d00);
+  border:1px solid rgba(212,168,67,.4);
+  border-radius:18px;padding:32px;
+  text-align:center;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.wb::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(212,168,67,.1) 0%,transparent 70%);
+}
+.wb::after{
+  content:'★ ★ ★';
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  font-size:9px;color:rgba(212,168,67,.3);letter-spacing:8px;
+}
+.wb h2{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,5vw,32px);font-weight:600;color:var(--gld);margin-bottom:6px;position:relative;}
+.ws{font-size:56px;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--gld);line-height:1;position:relative;text-shadow:0 0 40px rgba(212,168,67,.3);}
+
+/* Sıralama listesi */
+.li{
+  display:flex;align-items:center;gap:11px;
+  padding:12px 15px;
+  background:var(--sur);border:1px solid var(--bdr);
+  border-radius:10px;margin-bottom:7px;
+  transition:all .2s;
+}
+.li:hover{border-color:rgba(212,168,67,.15);}
+.r1{border-left:2px solid var(--gld) !important;}
+.r2{border-left:2px solid #a8a8a8 !important;}
+.r3{border-left:2px solid #a0692e !important;}
+.rn{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--mut);min-width:24px;text-align:center;}
+.r1 .rn{color:var(--gld);}.r2 .rn{color:#c0c0c0;}.r3 .rn{color:#cd7f32;}
+.lii{flex:1;}
+.lt{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;}
+.lp{font-size:9px;color:var(--mut);margin-top:2px;letter-spacing:.3px;}
+.lsw{text-align:right;}
+.la{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--gld);}
+.lal,.lv{font-size:9px;color:var(--mut);}
+
+/* Geri sayım */
+.countdown{
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px;font-weight:600;
+  color:var(--gld);text-align:center;
+  padding:14px;
+  background:linear-gradient(135deg, rgba(212,168,67,.06), rgba(212,168,67,.02));
+  border:1px solid rgba(212,168,67,.2);
+  border-radius:10px;margin-bottom:14px;
+  display:none;
+  letter-spacing:2px;
+}
+
+/* Status bar */
+.status-bar{
+  background:var(--sur2);
+  border:1px solid var(--bdr);
+  border-radius:11px;padding:11px 16px;
+  margin-bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:8px;
+}
+.status-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--mut);font-weight:500;}
+.status-val{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;}
+
+/* Spinner */
+.sp{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid var(--bdr);
+  border-top-color:var(--gld);
+  border-radius:50%;
+  animation:spn .7s linear infinite;
+}
+@keyframes spn{to{transform:rotate(360deg);}}
+@keyframes fi{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes glow{0%,100%{text-shadow:0 0 20px rgba(212,168,67,.2);}50%{text-shadow:0 0 40px rgba(212,168,67,.4);}}
+.ani{animation:fi .35s ease forwards;}
+.tm{color:var(--mut);font-weight:300;}
+.mt8{margin-top:8px;}.mt12{margin-top:12px;}
+
+/* Nav tabs */
+.ntab{
+  flex:1;padding:10px;text-align:center;font-size:11px;
+  border-radius:9px;cursor:pointer;color:var(--mut);
+  transition:all .2s;border:none;background:none;
+  font-family:'Outfit',sans-serif;letter-spacing:.3px;
+}
+.ntab.on{background:var(--sur);color:var(--txt);border:1px solid var(--bdr);}
+
+/* Mode grid */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.mode-card{
+  background:var(--sur2);border:2px solid var(--bdr);
+  border-radius:12px;padding:14px;cursor:pointer;
+  text-align:center;transition:all .25s;
+}
+.mode-card.sel{
+  background:rgba(212,168,67,.06);border-color:var(--gld);
+  box-shadow:0 0 20px rgba(212,168,67,.08);
+}
+.mode-card .mi{font-size:24px;margin-bottom:7px;}
+.mode-card .mt2{font-size:12px;font-weight:500;}
+.mode-card .ms{font-size:10px;color:var(--mut);margin-top:3px;font-weight:300;}
+.mode-card.sel .ms{color:var(--gld);}
+
+/* Toggle */
+.toggle-wrap{display:inline-flex;align-items:center;gap:8px;cursor:pointer;}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--bdr);border-radius:11px;transition:.25s;}
+.toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:white;border-radius:50%;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.toggle input:checked+.toggle-slider{background:var(--gld);}
+.toggle input:checked+.toggle-slider:before{transform:translateX(18px);}
+
+/* Onay Modalı */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:fi .2s ease;
+}
+.modal-box{
+  background:var(--sur);border:1px solid var(--bdr);border-radius:18px;
+  padding:28px 24px;max-width:320px;width:100%;
+  position:relative;overflow:hidden;
+}
+.modal-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(212,168,67,.3),transparent);
+}
+.modal-icon{font-size:32px;text-align:center;margin-bottom:12px;}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:700;text-align:center;margin-bottom:8px;
+}
+.modal-desc{font-size:12px;color:var(--mut);text-align:center;line-height:1.6;margin-bottom:20px;}
+.modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* Yorumlar */
+.comment-input{
+  width:100%;background:var(--sur2);border:1px solid var(--bdr);
+  border-radius:8px;padding:8px 12px;color:var(--txt);
+  font-family:'Outfit',sans-serif;font-size:12px;outline:none;
+  transition:border-color .2s;resize:none;
+}
+.comment-input:focus{border-color:var(--acc);}
+.comment-input::placeholder{color:var(--mut);}
+.comment-item{
+  padding:8px 10px;background:var(--sur2);border-radius:8px;
+  margin-bottom:6px;border-left:2px solid var(--bdr);
+}
+.comment-item .ci-name{font-size:10px;color:var(--gld);font-weight:600;margin-bottom:3px;}
+.comment-item .ci-text{font-size:12px;color:var(--txt);line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div id="s-loading" class="screen active" style="align-items:center;justify-content:center;min-height:100vh;">
+  <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--gld);margin-bottom:16px;">🎬</div>
+  <span class="sp"></span>
+</div>
+
+<!-- GİRİŞ EKRANI -->
+<div id="s-auth" class="screen">
+  <div class="hdr"><div class="eyebrow" onclick="showS('auth')" style="cursor:pointer;">🎬 Film Kulübü</div><h1>Hoş<br><em>geldin!</em></h1></div>
+  <div class="wrap">
+    <div class="card ani">
+      <div style="display:flex;gap:3px;background:var(--sur2);border-radius:10px;padding:3px;margin-bottom:16px;">
+        <button class="ntab on" id="at-login" onclick="authTab('login')">Giriş Yap</button>
+        <button class="ntab" id="at-register" onclick="authTab('register')">Kayıt Ol</button>
+      </div>
+
+      <!-- GİRİŞ -->
+      <div id="auth-login">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="login-user" placeholder="kullanici_adi" style="margin-bottom:10px;">
+        <label>Şifre</label>
+        <input type="password" id="login-pass" placeholder="••••••••" style="margin-bottom:6px;">
+        <div style="text-align:right;margin-bottom:12px;">
+          <button onclick="showForgotPass()" style="background:none;border:none;color:var(--acc);font-size:11px;cursor:pointer;font-family:inherit;">Şifremi unuttum</button>
+        </div>
+        <div id="login-err" style="color:var(--red);font-size:12px;margin-bottom:10px;display:none;"></div>
+        <button class="btn bg" onclick="doLogin()">→ Giriş Yap</button>
+        <div style="text-align:center;color:var(--mut);font-size:12px;margin:12px 0;">— veya —</div>
+        <button class="btn bo" onclick="doGoogleLogin()" style="display:flex;align-items:center;justify-content:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Google ile Giriş Yap
+        </button>
+      </div>
+
+      <!-- KAYIT -->
+      <div id="auth-register" style="display:none;">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="reg-user" placeholder="kullanici_adi" style="margin-bottom:10px;">
+        <label>E-posta</label>
+        <input type="email" id="reg-email" placeholder="ornek@gmail.com" style="margin-bottom:10px;">
+        <label>Şifre</label>
+        <input type="password" id="reg-pass" placeholder="En az 6 karakter" style="margin-bottom:14px;">
+        <div id="reg-err" style="color:var(--red);font-size:12px;margin-bottom:10px;display:none;"></div>
+        <button class="btn bg" onclick="doRegister()">✓ Kayıt Ol</button>
+        <div style="text-align:center;color:var(--mut);font-size:12px;margin:12px 0;">— veya —</div>
+        <button class="btn bo" onclick="doGoogleLogin()" style="display:flex;align-items:center;justify-content:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Google ile Kayıt Ol
+        </button>
+      </div>
+
+      <!-- ŞİFREMİ UNUTTUM -->
+      <div id="auth-forgot" style="display:none;">
+        <button onclick="authTab('login')" style="background:none;border:none;color:var(--mut);font-size:12px;cursor:pointer;font-family:inherit;margin-bottom:12px;">← Geri</button>
+        <div class="stitle">Şifremi Unuttum</div>
+        <p style="font-size:12px;color:var(--mut);margin-bottom:12px;">Kayıt olurken kullandığın e-posta adresine şifre sıfırlama linki gönderilecek.</p>
+        <label>E-posta</label>
+        <input type="email" id="forgot-email" placeholder="ornek@gmail.com" style="margin-bottom:12px;">
+        <div id="forgot-msg" style="font-size:12px;margin-bottom:10px;display:none;"></div>
+        <button class="btn bg" onclick="doForgotPass()">📧 Sıfırlama Linki Gönder</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div id="s-land" class="screen">
+  <div class="hdr"><div class="eyebrow" onclick="goHome()" style="cursor:pointer;">🎬 Film Kulübü</div><h1>Sinema<br><em>Gecesi</em></h1><p>Arkadaşlarınla film öner, oy kullan, kazan!</p></div>
+  <div class="wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--sur2);border:1px solid var(--bdr);border-radius:10px;padding:10px 14px;margin-bottom:14px;">
+      <div style="font-size:13px;">👤 <span id="current-username" style="font-weight:600;color:var(--gld);"></span></div>
+      <button class="btn bo" style="width:auto;padding:6px 12px;font-size:11px;" onclick="doLogout()">Çıkış</button>
+    </div>
+    <div style="display:flex;gap:3px;background:var(--sur2);border-radius:10px;padding:3px;margin-bottom:14px;">
+      <button class="ntab on" id="lt-new" onclick="landTab('new')">🎬 Yeni Oyun</button>
+      <button class="ntab" id="lt-hist" onclick="landTab('hist')">📋 Geçmiş</button>
+      <button class="ntab" id="lt-stat" onclick="landTab('stat')">📊 İstatistik</button>
+    </div>
+    <div id="land-new">
+    <div id="active-rooms-section" style="display:none;margin-bottom:12px;">
+      <div class="card ani" style="border-color:rgba(232,201,109,.3);background:rgba(232,201,109,.04);">
+        <div class="stitle" style="color:var(--gld);">🎬 Aktif Odalarım</div>
+        <div id="active-rooms-list"></div>
+      </div>
+    </div>
+    <div class="card ani">
+      <div class="stitle">Ne yapmak istiyorsun?</div>
+      <button class="btn bg mt8" onclick="createRoom()">🎬 Yeni Oda Oluştur</button>
+      <div style="text-align:center;color:var(--mut);font-size:12px;margin:12px 0;">— veya —</div>
+      <label>Oda Kodu</label>
+      <input type="text" id="room-code-input" placeholder="6 haneli kod..." maxlength="6" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:18px;font-weight:700;">
+      <button class="btn bo mt8" onclick="joinRoom()">→ Odaya Katıl</button>
+    </div>
+    </div>
+    <div id="land-hist" style="display:none;"><div id="hist-list"></div></div>
+    <div id="land-stat" style="display:none;"><div id="stat-list"></div></div>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div id="s-lobby" class="screen">
+  <div class="hdr"><div class="eyebrow" onclick="goHome()" style="cursor:pointer;">🎬 Film Kulübü</div><h1>Oda<br><em>Bekleme</em></h1></div>
+  <div class="wrap">
+    <div class="card ani">
+      <div class="stitle">Oda Kodu</div>
+      <div class="room-code" id="display-room-code">------</div>
+      <p style="text-align:center;font-size:12px;color:var(--mut);">Bu kodu arkadaşlarınla paylaş</p>
+    </div>
+    <div class="card ani">
+      <div class="stitle">Oyun Ayarları</div>
+      <label style="margin-bottom:8px;">Film Seçim Yöntemi</label>
+      <div class="mode-grid">
+        <div class="mode-card sel" id="mc-all" onclick="selectMode('all')">
+          <div class="mi">🎬</div><div class="mt2">Tüm Filmler</div><div class="ms">Hepsi izlenir</div>
+        </div>
+        <div class="mode-card" id="mc-vote" onclick="selectMode('vote')">
+          <div class="mi">🗳️</div><div class="mt2">Oylama ile Seç</div><div class="ms">En çok oy alan izlenir</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div><label>İzlenecek Film</label><input type="number" id="films-count" min="1" max="20" value="4"></div>
+        <div><label>Kişi Başı Oy</label><input type="number" id="votes-per" min="1" max="20" value="4"></div>
+      </div>
+      <div id="watch-threshold-row" style="display:none;background:var(--sur2);border:1px solid rgba(212,168,67,.2);border-radius:10px;padding:11px 14px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:500;margin-bottom:2px;">İzleme Eşiği</div>
+        <div style="font-size:11px;color:var(--mut);margin-bottom:8px;">En az bu kadar kişi tarafından daha önce izlenmiş olan filmler elenir</div>
+        <input type="number" id="watch-threshold" min="1" max="50" value="1" style="text-align:center;font-size:16px;font-weight:700;">
+      </div>
+
+      <label style="margin-bottom:6px;">Oylama Geri Sayımı</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:12px;">
+        <div><label>Gün</label><input type="number" id="vt-d" min="0" max="30" value="0" style="text-align:center;"></div>
+        <div><label>Saat</label><input type="number" id="t-h" min="0" max="23" value="0" style="text-align:center;"></div>
+        <div><label>Dakika</label><input type="number" id="t-m" min="0" max="59" value="0" style="text-align:center;"></div>
+        <div><label>Saniye</label><input type="number" id="t-s" min="0" max="59" value="0" style="text-align:center;"></div>
+      </div>
+
+      <label style="margin-bottom:6px;">Puanlama Geri Sayımı</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:12px;">
+        <div><label>Gün</label><input type="number" id="rt-d" min="0" max="30" value="0" style="text-align:center;"></div>
+        <div><label>Saat</label><input type="number" id="rt-h" min="0" max="23" value="0" style="text-align:center;"></div>
+        <div><label>Dakika</label><input type="number" id="rt-m" min="0" max="59" value="0" style="text-align:center;"></div>
+        <div><label>Saniye</label><input type="number" id="rt-s" min="0" max="59" value="0" style="text-align:center;"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--sur2);border-radius:9px;padding:11px 14px;">
+        <div>
+          <div style="font-size:13px;font-weight:500;">Film sahibini gizle</div>
+          <div style="font-size:11px;color:var(--mut);margin-top:2px;">Oylama ekranında kimin önerdiği görünmesin</div>
+        </div>
+        <label style="position:relative;width:38px;height:21px;flex-shrink:0;cursor:pointer;">
+          <input type="checkbox" id="hide-proposer" style="opacity:0;width:0;height:0;">
+          <span id="hp-slider" style="position:absolute;inset:0;background:var(--bdr);border-radius:10px;transition:.2s;"></span>
+          <span id="hp-knob" style="position:absolute;width:15px;height:15px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s;"></span>
+        </label>
+      </div>
+
+    </div>
+    <div class="card ani">
+      <div class="stitle" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Katılanlar</span><span id="player-count-badge" class="badge badge-acc">0 kişi</span>
+      </div>
+      <div id="lobby-players"></div>
+    </div>
+
+    <button class="btn bg" id="start-game-btn" onclick="startGame()" disabled>🎬 Oyunu Başlat</button>
+    <button class="btn bo mt8" onclick="goHome()">🏠 Ana Sayfa</button>
+  </div>
+</div>
+
+<!-- WAITING -->
+<div id="s-waiting" class="screen">
+  <div class="hdr"><div class="eyebrow" onclick="goHome()" style="cursor:pointer;">🎬 Film Kulübü</div><h1 style="white-space:nowrap;color:var(--gld);">Bekleni<em>yor...</em></h1></div>
+  <div class="wrap">
+    <div class="card ani" style="text-align:center;">
+      <div class="room-code-sm" id="waiting-room-code"></div>
+      <p style="color:var(--mut);font-size:13px;margin-top:12px;" id="waiting-msg">Host oyunu başlatana kadar bekle</p>
+      <div style="margin-top:20px;"><span class="sp"></span></div>
+    </div>
+    <div class="card ani"><div class="stitle">Odadakiler</div><div id="waiting-players"></div></div>
+    <button class="btn bo mt8" onclick="goHome()">🏠 Ana Sayfa</button>
+  </div>
+</div>
+
+<!-- PROPOSE -->
+<div id="s-propose" class="screen">
+  <div class="hdr"><div class="eyebrow">🎬 Film Öneri</div><h1>Film<br><em>Öner</em></h1></div>
+  <div class="wrap">
+    <div class="status-bar ani">
+      <div><div class="status-label">Öneri Yapan</div><div class="status-val" id="propose-done-count">0 / 0</div></div>
+      <span class="sp"></span>
+    </div>
+    <div id="propose-form" class="card ani">
+      <div class="stitle">Senin Önerien 🎬</div>
+      <div class="sw"><span class="si">🔍</span><input type="text" id="fsi" placeholder="Film adını yaz..." oninput="searchF(this.value)"></div>
+      <div id="sra"></div>
+      <div id="sfp" style="display:none;margin-top:10px;"></div>
+      <div class="mt12" style="display:flex;gap:8px;">
+        <button class="btn bo btn-sm" onclick="skipPropose()">Öneri Yok</button>
+        <button class="btn bg btn-sm" id="cpb" style="display:none;" onclick="confirmPropose()">✓ Onayla</button>
+      </div>
+    </div>
+    <div id="propose-done-msg" style="display:none;" class="card ani">
+      <div class="al ag" style="margin:0 0 10px 0;">✅ Öneriniz alındı! Diğerleri bekleniyor...</div>
+      <button class="btn bo btn-sm" onclick="changePropose()" style="width:auto;">✏️ Değiştir</button>
+    </div>
+    <div class="card ani">
+      <div class="stitle">Önerilen Filmler</div>
+      <div id="proposed-films-list"><p class="tm" style="font-size:13px;">Henüz öneri yok</p></div>
+    </div>
+    <div id="host-propose-btn" style="display:none;margin-top:8px;">
+      <button class="btn bo" onclick="hostForcePropose()">⏭ Öneriyi Bitir (Host)</button>
+    </div>
+    <button class="btn bo" id="propose-fwd-btn" onclick="navForward('propose')" style="display:none;margin-top:8px;width:100%;">İleri →</button>
+    <button class="btn bo mt8" onclick="goHome()">🏠 Ana Sayfa</button>
+  </div>
+</div>
+
+<!-- VOTE -->
+<div id="s-vote" class="screen">
+  <div class="hdr"><div class="eyebrow">🗳️ Oylama</div><h1>Film<br><em>Seç</em></h1><p id="vote-subtitle" style="font-size:12px;color:var(--mut);margin-top:8px;"></p></div>
+  <div class="wrap">
+    <div class="status-bar ani">
+      <div><div class="status-label">Oy Kullanan</div><div class="status-val" id="vote-done-count">0 / 0</div></div>
+      <div><div class="status-label">Kalan Oyun</div><div class="status-val" id="vote-remaining">-</div></div>
+    </div>
+    <div id="watch-status-bar" style="display:none;" class="status-bar ani">
+      <div><div class="status-label">İzlendi Oyu Veren</div><div class="status-val" id="watch-done-count">0 / 0</div></div>
+      <div style="font-size:10px;color:var(--mut);align-self:center;" id="watch-threshold-hint"></div>
+    </div>
+    <div class="countdown" id="vote-countdown"></div>
+    <div class="card ani">
+      <div style="font-size:11px;color:var(--mut);margin-bottom:12px;" id="vote-select-hint"></div>
+      <div id="vote-films-list"></div>
+      <div class="mt12" style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn bg" id="confirm-vote-btn" onclick="confirmBothVotes()" disabled>✓ Oylarımı Onayla</button>
+        <div id="vote-confirmed-msg" style="display:none;">
+          <div class="al ag" style="margin:0 0 8px 0;">✅ Oylarınız kaydedildi!</div>
+          <button class="btn bo btn-sm" onclick="undoBothVotes()">↩ Değiştir</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="host-vote-btn" style="display:none;margin-top:8px;">
+      <button class="btn bo" onclick="hostForceVote()">⏭ Oylamayı Bitir (Host)</button>
+      <div style="margin-top:8px;background:var(--sur2);border:1px solid var(--bdr);border-radius:12px;padding:14px;">
+        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gld);margin-bottom:10px;">⏱ Süreyi Uzat (Host)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+          <div><label>Gün</label><input type="number" id="ext-vote-d" min="0" max="30" value="0" style="text-align:center;"></div>
+          <div><label>Saat</label><input type="number" id="ext-vote-h" min="0" max="23" value="0" style="text-align:center;"></div>
+          <div><label>Dakika</label><input type="number" id="ext-vote-m" min="0" max="59" value="0" style="text-align:center;"></div>
+          <div><label>Saniye</label><input type="number" id="ext-vote-s" min="0" max="59" value="30" style="text-align:center;"></div>
+        </div>
+        <button class="btn bg" onclick="hostExtendVote()">+ Süreyi Uzat</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;" id="vote-nav-row">
+      <button class="btn bo" id="vote-back-btn" onclick="navBack('vote')">← Öneriye Dön</button>
+      <button class="btn bo" id="vote-fwd-btn" onclick="navForward('vote')" style="display:none;">İleri →</button>
+    </div>
+    <button class="btn bo mt8" onclick="goHome()">🏠 Ana Sayfa</button>
+  </div>
+</div>
+
+<!-- RATE -->
+<div id="s-rate" class="screen">
+  <div class="hdr"><div class="eyebrow">⭐ Puanlama</div><h1>Filmleri<br><em>Puan</em>la</h1></div>
+  <div class="wrap">
+    <div class="status-bar ani">
+      <div><div class="status-label">Puanlayan</div><div class="status-val" id="rate-done-count">0 / 0</div></div>
+      <span class="sp"></span>
+    </div>
+    <div class="countdown" id="rate-countdown"></div>
+    <div id="rate-films-list"></div>
+    <button class="btn bg mt12" id="confirm-rate-btn" onclick="confirmRating()">✓ Puanlarımı Kaydet</button>
+    <div id="rate-confirmed-msg" style="display:none;" class="card mt12">
+      <div class="al ag" style="margin:0;">✅ Puanlarınız kaydedildi!</div>
+      <button class="btn bo" style="margin-top:10px;" onclick="undoRating()">↩ Puanlarımı Değiştir</button>
+    </div>
+    <div id="host-rate-btn" style="display:none;margin-top:8px;">
+      <button class="btn bo" onclick="hostForceRate()">⏭ Puanlamayı Bitir (Host)</button>
+      <div style="margin-top:8px;background:var(--sur2);border:1px solid var(--bdr);border-radius:12px;padding:14px;">
+        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gld);margin-bottom:10px;">⏱ Süreyi Uzat (Host)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+          <div><label>Gün</label><input type="number" id="ext-rate-d" min="0" max="30" value="0" style="text-align:center;"></div>
+          <div><label>Saat</label><input type="number" id="ext-rate-h" min="0" max="23" value="0" style="text-align:center;"></div>
+          <div><label>Dakika</label><input type="number" id="ext-rate-m" min="0" max="59" value="0" style="text-align:center;"></div>
+          <div><label>Saniye</label><input type="number" id="ext-rate-s" min="0" max="59" value="30" style="text-align:center;"></div>
+        </div>
+        <button class="btn bg" onclick="hostExtendRate()">+ Süreyi Uzat</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;" id="rate-nav-row">
+      <button class="btn bo" id="rate-back-btn" onclick="navBack('rate')">← Oylamaya Dön</button>
+      <button class="btn bo" id="rate-fwd-btn" onclick="navForward('rate')" style="display:none;">İleri →</button>
+    </div>
+    <button class="btn bo mt8" onclick="goHome()">🏠 Ana Sayfa</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="s-results" class="screen">
+  <div class="hdr"><div class="eyebrow">🏆 Sonuçlar</div><h1>Büyük<br><em>Final</em></h1></div>
+  <div class="wrap">
+    <div id="results-winner"></div>
+    <div class="stitle">Sıralama</div>
+    <div id="results-list"></div>
+    <div class="div"></div>
+    <button class="btn bo mt8" onclick="goHome()">🏠 Ana Sayfa</button>
+    <button class="btn bo mt8" onclick="leaveRoom()" style="margin-top:8px;color:var(--red);border-color:var(--red);">✕ Odadan Ayrıl</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyA-6WES8RNNN_AzR4pXkD2VOcF_OTwubqE",
+  authDomain:"film-kulubu.firebaseapp.com",
+  databaseURL:"https://film-kulubu-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"film-kulubu",
+  storageBucket:"film-kulubu.firebasestorage.app",
+  messagingSenderId:"138641077274",
+  appId:"1:138641077274:web:b3f8531cba7f0482540da3"
+});
+const db=firebase.database();
+const auth=firebase.auth();
+
+// ===== AUTH =====
+function toEmail(username){ return username.trim().toLowerCase()+'@filmkulubu.app'; }
+
+function authTab(t){
+  document.getElementById('at-login').classList.toggle('on',t==='login');
+  document.getElementById('at-register').classList.toggle('on',t==='register');
+  document.getElementById('auth-login').style.display=t==='login'?'':'none';
+  document.getElementById('auth-register').style.display=t==='register'?'':'none';
+  document.getElementById('auth-forgot').style.display='none';
+}
+
+function showForgotPass(){
+  document.getElementById('auth-login').style.display='none';
+  document.getElementById('auth-register').style.display='none';
+  document.getElementById('auth-forgot').style.display='';
+  document.getElementById('at-login').classList.remove('on');
+  document.getElementById('at-register').classList.remove('on');
+}
+
+async function doLogin(){
+  const user=document.getElementById('login-user').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');
+  err.style.display='none';
+  if(!user||!pass){err.textContent='Kullanıcı adı ve şifre gir!';err.style.display='';return;}
+  try{
+    // Kullanıcı adından uid'yi bul, uid'den emaili al
+    const uidSnap=await db.ref('usernames/'+user.toLowerCase()).once('value');
+    let loginEmail;
+    if(uidSnap.exists()){
+      const uid=uidSnap.val();
+      const emailSnap=await db.ref('users/'+uid+'/email').once('value');
+      loginEmail=emailSnap.val()||toEmail(user);
+    } else {
+      // Eski kayıtlar için fallback
+      loginEmail=toEmail(user);
+    }
+    await auth.signInWithEmailAndPassword(loginEmail,pass);
+  }catch(e){
+    err.style.display='';
+    err.textContent='Kullanıcı adı veya şifre hatalı.';
+  }
+}
+
+async function doRegister(){
+  const user=document.getElementById('reg-user').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pass=document.getElementById('reg-pass').value;
+  const err=document.getElementById('reg-err');
+  err.style.display='none';
+  if(!user||!email||!pass){err.textContent='Tüm alanları doldur!';err.style.display='';return;}
+  if(pass.length<6){err.textContent='Şifre en az 6 karakter olmalı!';err.style.display='';return;}
+  if(!/^[a-zA-Z0-9_]+$/.test(user)){err.textContent='Kullanıcı adı sadece harf, rakam ve _ içerebilir.';err.style.display='';return;}
+  // Kullanıcı adı müsait mi kontrol et
+  const usernameSnap=await db.ref('usernames/'+user.toLowerCase()).once('value');
+  if(usernameSnap.exists()){err.textContent='Bu kullanıcı adı zaten alınmış.';err.style.display='';return;}
+  try{
+    const cred=await auth.createUserWithEmailAndPassword(email,pass);
+    await db.ref('users/'+cred.user.uid).set({username:user,email,createdAt:Date.now()});
+    await db.ref('usernames/'+user.toLowerCase()).set(cred.user.uid);
+  }catch(e){
+    err.style.display='';
+    if(e.code==='auth/email-already-in-use') err.textContent='Bu e-posta zaten kayıtlı.';
+    else err.textContent='Hata: '+e.message;
+  }
+}
+
+async function doGoogleLogin(){
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    const cred=await auth.signInWithPopup(provider);
+    const user=cred.user;
+    // Yeni kullanıcıysa kaydet
+    const snap=await db.ref('users/'+user.uid+'/username').once('value');
+    if(!snap.exists()){
+      // Google display name'den kullanıcı adı üret
+      const base=(user.displayName||user.email.split('@')[0]).replace(/[^a-zA-Z0-9_]/g,'_').substring(0,20);
+      let username=base; let i=1;
+      while((await db.ref('usernames/'+username.toLowerCase()).once('value')).exists()){
+        username=base+'_'+i++;
+      }
+      await db.ref('users/'+user.uid).set({username,email:user.email,createdAt:Date.now()});
+      await db.ref('usernames/'+username.toLowerCase()).set(user.uid);
+    }
+  }catch(e){
+    if(e.code!=='auth/popup-closed-by-user'){
+      alert('Google giriş hatası: '+e.message);
+    }
+  }
+}
+
+async function doForgotPass(){
+  const email=document.getElementById('forgot-email').value.trim();
+  const msg=document.getElementById('forgot-msg');
+  if(!email){msg.textContent='E-posta gir!';msg.style.color='var(--red)';msg.style.display='';return;}
+  try{
+    await auth.sendPasswordResetEmail(email);
+    msg.textContent='✅ Sıfırlama linki gönderildi! E-postanı kontrol et.';
+    msg.style.color='var(--grn)';msg.style.display='';
+  }catch(e){
+    msg.textContent='E-posta adresi bulunamadı veya bir hata oluştu.';
+    msg.style.color='var(--red)';msg.style.display='';
+  }
+}
+
+async function doLogout(){
+  await auth.signOut();
+}
+
+// Auth state değişince
+auth.onAuthStateChanged(async user=>{
+  if(user){
+    const snap=await db.ref('users/'+user.uid+'/username').once('value');
+    myName=snap.val()||user.displayName||user.email.split('@')[0];
+    myId=user.uid;
+    document.getElementById('current-username').textContent=myName;
+    // Aktif oda var mı kontrol et
+    try{
+      const roomSnap=await db.ref('rooms').once('value');
+      let activeCode=null;
+      roomSnap.forEach(c=>{
+        const d=c.val();
+        if(d.players&&d.players[myId]&&d.phase&&d.phase!=='results') activeCode=c.key;
+      });
+      if(activeCode){
+        showS('land');
+        await checkActiveRooms();
+        setTimeout(()=>rejoinRoom(activeCode),100);
+      } else {
+        showS('land');
+        await checkActiveRooms();
+      }
+    }catch(e){
+      showS('land');
+    }
+  } else {
+    myName='';myId='';
+    showS('auth');
+  }
+});
+
+let myName='',myId='',roomCode='',isHost=false,roomRef=null,gameData={};
+
+// Sayfa yüklenince önceki oturumu kontrol et
+let myVotes=[],selectedFilm=null,searchTimeout=null,countdownInterval=null,selectedMode='all',lastVoteEndTime=0,rateCountdownStarted=false,lastRateEndTime=0;
+let _advancing=false,_processingRate=false,_processingVote=false;
+// Server offset — sürekli güncellenir
+let _serverOffset=0;
+db.ref('.info/serverTimeOffset').on('value',snap=>{_serverOffset=snap.val()||0;});
+function clientNow(){return Date.now()+_serverOffset;}
+const PROXY='https://web-production-06e320.up.railway.app';
+
+function genCode(){return Math.random().toString(36).substr(2,6).toUpperCase();}
+// XSS koruması: Kullanıcıdan gelen tüm HTML içeriğini temizle
+function safe(html){return typeof DOMPurify!=='undefined'?DOMPurify.sanitize(html):html;}
+function genId(){return Math.random().toString(36).substr(2,12);}
+function showS(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('s-'+n).classList.add('active');window.scrollTo(0,0);gtag('event','page_view',{page_title:n,page_path:'/'+n});}
+function ytLink(t,y,id){return 'https://www.youtube.com/results?search_query='+encodeURIComponent((id?t+' '+y+' official trailer':t+' '+y+' fragman').trim());}
+function fmtVotes(v){try{return Number(v.replace(/,/g,'')).toLocaleString('tr-TR')+' oy';}catch(e){return v;}}
+
+function selectMode(m){
+  selectedMode=m;
+  document.getElementById('mc-all').classList.toggle('sel',m==='all');
+  document.getElementById('mc-vote').classList.toggle('sel',m==='vote');
+  const wtr=document.getElementById('watch-threshold-row');
+  if(wtr) wtr.style.display=m==='vote'?'':'none';
+}
+
+async function createRoom(){
+  if(!myName||!myId){alert('Giriş yapman gerekiyor!');return;}
+  // Eski listener'ları temizle
+  if(roomRef){roomRef.off();roomRef=null;}
+  const panel=document.getElementById('pending-panel');
+  if(panel) panel.style.display='none';
+  roomCode=genCode();isHost=true;
+  roomRef=db.ref('rooms/'+roomCode);
+  await roomRef.set({host:myId,phase:'lobby',players:{[myId]:{name:myName,isHost:true,joined:Date.now()}},films:{},settings:{filmsToWatch:4,votesPerPlayer:4,voteTimer:0,mode:'all'},pending:{},rejected:{},createdAt:Date.now()});
+  document.getElementById('display-room-code').textContent=roomCode;
+  showS('lobby');
+  listenLobby();
+  listenGame();
+}
+
+async function joinRoom(){
+  if(!myName||!myId){alert('Giriş yapman gerekiyor!');return;}
+  const code=document.getElementById('room-code-input').value.trim().toUpperCase();
+  if(code.length!==6){alert('6 haneli kod gir!');return;}
+  const snap=await db.ref('rooms/'+code).once('value');
+  if(!snap.exists()){alert('Oda bulunamadı!');return;}
+  const data=snap.val();
+  // Zaten bu odada mı?
+  if(data.players&&data.players[myId]){
+    roomCode=code;isHost=data.host===myId;
+    roomRef=db.ref('rooms/'+roomCode);
+    listenGame();
+    if(data.phase==='lobby'){ document.getElementById(isHost?'display-room-code':'waiting-room-code').textContent=roomCode; showS(isHost?'lobby':'waiting'); if(isHost)listenLobby(); }
+    else if(data.phase==='propose') renderPropose();
+    else if(data.phase==='vote') renderVote();
+    else if(data.phase==='rate') renderRate();
+    else if(data.phase==='results') renderResults();
+    return;
+  }
+  // Onay bekle - pending'e ekle
+  roomCode=code;isHost=false;
+  roomRef=db.ref('rooms/'+roomCode);
+  await roomRef.child('pending/'+myId).set({name:myName,requestedAt:Date.now()});
+  // Bekleme ekranını göster
+  document.getElementById('waiting-room-code').textContent=roomCode;
+  document.getElementById('waiting-msg').textContent='Host onayı bekleniyor...';
+  showS('waiting');
+  // Onay gelince dinle
+  roomRef.child('players/'+myId).on('value',async snap=>{
+    if(snap.exists()){
+      roomRef.child('players/'+myId).off('value');
+      document.getElementById('waiting-msg').textContent='Host oyunu başlatana kadar bekle';
+      listenGame();
+      const d=gameData.phase?(gameData):(await roomRef.once('value')).val();
+      if(d.phase==='propose') renderPropose();
+      else if(d.phase==='vote') renderVote();
+      else if(d.phase==='rate') renderRate();
+      else if(d.phase==='results') renderResults();
+    }
+  });
+  // Red gelince dinle
+  roomRef.child('rejected/'+myId).on('value',snap2=>{
+    if(snap2.exists()){
+      roomRef.child('rejected/'+myId).off('value');
+      roomRef.child('rejected/'+myId).remove();
+      roomRef.child('pending/'+myId).remove();
+      alert('Host isteğini reddetti.');
+      roomCode='';roomRef=null;
+      showS('land');
+    }
+  });
+}
+
+function listenLobby(){
+  // Pending paneli sıfırla
+  const panel=document.getElementById('pending-panel');
+  const items=document.getElementById('pending-items');
+  if(panel) panel.style.display='none';
+  if(items) items.innerHTML='';
+
+  roomRef.child('players').on('value',snap=>{
+    const players=snap.val()||{};
+    const list=Object.values(players).sort((a,b)=>a.joined-b.joined);
+    document.getElementById('player-count-badge').textContent=list.length+' kişi';
+    document.getElementById('lobby-players').innerHTML=list.map(p=>`<div class="player-item"><div class="player-avatar">👤</div><div class="player-name">${safe(p.name)}</div>${p.isHost?'<span class="badge badge-gold">Host</span>':''}</div>`).join('');
+    document.getElementById('start-game-btn').disabled=list.length<2;
+  });
+  // Pending oyuncu isteklerini dinle (sadece host görür)
+  roomRef.child('pending').on('value',snap=>{
+    const pending=snap.val()||{};
+    const entries=Object.entries(pending);
+
+    const panel=document.getElementById('pending-panel');
+    const items=document.getElementById('pending-items');
+    if(!panel||!items) return;
+    if(!entries.length){panel.style.display='none';return;}
+    panel.style.display='';
+    items.innerHTML=entries.map(([uid,p])=>`
+      <div style="background:var(--sur);border:1px solid rgba(232,201,109,.4);border-radius:10px;padding:10px 12px;margin-bottom:8px;box-shadow:0 4px 16px rgba(0,0,0,.3);">
+        <div style="font-size:10px;color:var(--gld);font-weight:600;margin-bottom:4px;">⏳ Katılmak istiyor</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;">${safe(p.name)}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button style="background:var(--acc);color:#fff;border:none;border-radius:6px;padding:6px;font-size:11px;cursor:pointer;font-family:inherit;font-weight:600;" onclick="approvePending('${uid}','${encodeURIComponent(p.name)}')">✓ Kabul</button>
+          <button style="background:none;border:1px solid var(--red);color:var(--red);border-radius:6px;padding:6px;font-size:11px;cursor:pointer;font-family:inherit;" onclick="rejectPending('${uid}')">✕ Reddet</button>
+        </div>
+      </div>`).join('');
+  });
+}
+
+async function approvePending(uid,name){
+  const safeName=decodeURIComponent(name);
+  await roomRef.child('players/'+uid).set({name:safeName,isHost:false,joined:Date.now()});
+  await roomRef.child('pending/'+uid).remove();
+}
+
+async function rejectPending(uid){
+  await roomRef.child('rejected/'+uid).set(true);
+  await roomRef.child('pending/'+uid).remove();
+}
+
+async function startGame(){
+  const vd=parseInt(document.getElementById('vt-d').value)||0;
+  const vh=parseInt(document.getElementById('t-h').value)||0;
+  const vm=parseInt(document.getElementById('t-m').value)||0;
+  const vs=parseInt(document.getElementById('t-s').value)||0;
+  const voteTimer=vd*86400+vh*3600+vm*60+vs;
+  const rd=parseInt(document.getElementById('rt-d').value)||0;
+  const rh=parseInt(document.getElementById('rt-h').value)||0;
+  const rm=parseInt(document.getElementById('rt-m').value)||0;
+  const rs=parseInt(document.getElementById('rt-s').value)||0;
+  const rateTimer=rd*86400+rh*3600+rm*60+rs;
+  const filmsToWatch=parseInt(document.getElementById('films-count').value)||4;
+  const votesPerPlayer=parseInt(document.getElementById('votes-per').value)||4;
+  const watchThreshold=parseInt(document.getElementById('watch-threshold').value)||1;
+  const hideProposer=document.getElementById('hide-proposer').checked;
+  await roomRef.update({phase:'propose',settings:{filmsToWatch,votesPerPlayer,voteTimer,rateTimer,mode:selectedMode,hideProposer,watchThreshold},proposeReady:{}});
+}
+
+// Toggle görünümü
+const hpEl=document.getElementById('hide-proposer'); if(hpEl) hpEl.addEventListener('change',function(){
+  document.getElementById('hp-slider').style.background=this.checked?'var(--gld)':'var(--bdr)';
+  document.getElementById('hp-knob').style.left=this.checked?'20px':'3px';
+});
+
+let _lastPhase='';
+let _lastVoteStartTime=0;
+let _lastRateStartTime=0;
+
+function listenGame(){
+  roomRef.on('value',snap=>{
+    if(!snap.exists())return;
+    const prev=gameData;
+    gameData=snap.val();
+    const phase=gameData.phase;
+    
+    // Phase değişince sayacı sıfırla — ama readonly modunda veya aynı startTime'a dönüyorsak sıfırlama
+    if(phase!==_lastPhase){
+      _lastPhase=phase;
+      // readonly: host geri gitti, diğer kullanıcılar sayacı kaybetmesin
+      const isReadonlyNav=!!gameData.readonly&&gameData.host!==myId;
+      const sameVoteStart=(phase==='vote')&&(Number(gameData.voteStartTime)===_lastVoteStartTime)&&_lastVoteStartTime>0&&countdownInterval;
+      const sameRateStart=(phase==='rate')&&(Number(gameData.rateStartTime)===_lastRateStartTime)&&_lastRateStartTime>0&&countdownInterval;
+      if(!isReadonlyNav&&!sameVoteStart&&!sameRateStart){
+        stopCountdown();
+        hideCountdowns();
+        lastVoteEndTime=0;
+        lastRateEndTime=0;
+        rateCountdownStarted=false;
+      }
+    }
+    
+    // Oylama başladığında sayacı bir kez başlat (veya geri dönüldüyse yeniden başlat)
+    if(phase==='vote'){
+      const voteStartTime=Number(gameData.voteStartTime)||0;
+      const voteTimer=Number(gameData.voteTimer)||0;
+      if(voteStartTime>0&&voteTimer>0&&(voteStartTime!==_lastVoteStartTime||!countdownInterval)){
+        _lastVoteStartTime=voteStartTime;
+        const voteEndTime=voteStartTime+voteTimer*1000;
+        const remaining=Math.ceil((voteEndTime-clientNow())/1000);
+        stopCountdown();
+        if(remaining>0){
+          startCountdown(remaining,async()=>{
+            await confirmBothVotes();
+            if(gameData.host===myId) await processVoteResults();
+          });
+        } else {
+          (async()=>{
+            await confirmBothVotes();
+            if(gameData.host===myId) await processVoteResults();
+          })();
+        }
+      }
+    }
+    
+    // Puanlama başladığında sayacı bir kez başlat (veya geri dönüldüyse yeniden başlat)
+    if(phase==='rate'){
+      const rateStartTime=Number(gameData.rateStartTime)||0;
+      const rateTimerSec=Number(gameData.rateTimer)||(gameData.settings?.rateTimer||0);
+      if(rateStartTime>0&&rateTimerSec>0&&(rateStartTime!==_lastRateStartTime||!countdownInterval)){
+        _lastRateStartTime=rateStartTime;
+        const rateEndTime=rateStartTime+rateTimerSec*1000;
+        const remaining=Math.ceil((rateEndTime-clientNow())/1000);
+        stopCountdown();
+        if(remaining>0){
+          startCountdown(remaining,async()=>{ await confirmRating(); if(gameData.host===myId) processRateResults(); },'rate-countdown');
+        } else {
+          (async()=>{ await confirmRating(); if(gameData.host===myId) processRateResults(); })();
+        }
+      }
+    }
+
+    // Readonly modunda (host geri gitti): sayaç varsa countdown elementini göster
+    if(gameData.readonly&&gameData.host!==myId&&countdownInterval){
+      const displayPhase=getCurrentDisplayPhase();
+      const elId=displayPhase==='rate'?'rate-countdown':'vote-countdown';
+      const el=document.getElementById(elId);
+      if(el&&el.style.display==='none'&&el.textContent) el.style.display='block';
+    }
+    
+    updateUI();
+  });
+}
+
+function updateUI(){
+  const phase=gameData.phase;
+  const players=gameData.players||{};
+  const currentScreen=document.querySelector('.screen.active')?.id;
+
+  if(phase==='lobby'){
+    const list=Object.values(players).sort((a,b)=>a.joined-b.joined);
+    const el=document.getElementById('waiting-players');
+    if(el)el.innerHTML=list.map(p=>`<div class="player-item"><div class="player-avatar">👤</div><div class="player-name">${safe(p.name)}</div>${p.isHost?'<span class="badge badge-gold">Host</span>':''}</div>`).join('');
+    return;
+  }
+
+  // Ana sayfadaysa ekranı değiştirme
+  if(currentScreen==='s-land'){
+    return;
+  }
+
+  // Host olmayan: readonly modunda (host geri gitti) mevcut ekranda kal
+  // Sadece mevcut ekranın render'ını güncelle (oy sayıları vb. için)
+  if(gameData.host!==myId && gameData.readonly){
+    const displayPhase=getCurrentDisplayPhase();
+    if(displayPhase==='propose') renderPropose();
+    else if(displayPhase==='vote') renderVote();
+    else if(displayPhase==='rate') renderRate();
+    else if(displayPhase==='results') renderResults();
+    return;
+  }
+
+  if(phase==='propose')renderPropose();
+  else if(phase==='vote'){
+    renderVote();
+    // Otomatik geçiş YOK — sadece timer bitince veya host manuel "Oylamayı Bitir" ile geçilir
+  }
+  else if(phase==='rate')renderRate();
+  else if(phase==='results')renderResults();
+}
+
+// ===== PROPOSE =====
+function renderPropose(){
+  showS('propose');
+  const players=gameData.players||{};
+  const films=gameData.films||{};
+  const ready=gameData.proposeReady||{};
+  const total=Object.keys(players).length;
+  const done=Object.keys(ready).length;
+  document.getElementById('propose-done-count').textContent=done+' / '+total;
+  const realIsHost=gameData.host===myId;
+  if(realIsHost)document.getElementById('host-propose-btn').style.display='';
+  const myDone=!!ready[myId];
+  const isReadonly=!!gameData.readonly;
+  document.getElementById('propose-form').style.display=(myDone||isReadonly)?'none':'';
+  document.getElementById('propose-done-msg').style.display=myDone?'':'none';
+  if(isReadonly&&!myDone){
+}
+  const hideProposer=!!gameData.settings?.hideProposer;
+  const filmList=Object.values(films);
+  document.getElementById('proposed-films-list').innerHTML=filmList.length
+    ?filmList.map(f=>`<div class="fc"><div class="fch">${f.poster?`<img class="fpo" src="${f.poster}" onerror="this.style.display='none'">`:`<div class="fpl">🎬</div>`}<div class="fi"><div class="ft">${safe(f.title||'')}</div><div class="fm">${safe(f.year||"")}</div>${f.imdbRating?`<div class="fib">⭐ ${f.imdbRating}${f.imdbVotes?' · '+fmtVotes(f.imdbVotes):''}</div>`:''}${!hideProposer?`<div class="fp">✦ ${safe(f.proposerName)}</div>`:''}</div></div></div>`).join('')
+    :'<p class="tm" style="font-size:13px;">Henüz öneri yok</p>';
+  if(isHost&&done>=total&&!gameData.readonly)advanceFromPropose();
+
+  // Host nav butonlarını güncelle
+  {
+    const phases=getActivePhases();
+    const maxPhase=getMaxPhase();
+    const maxIdx=phases.indexOf(maxPhase);
+    const curIdx=phases.indexOf('propose');
+    const fwdBtn=document.getElementById('propose-fwd-btn');
+    if(fwdBtn) fwdBtn.style.display=(curIdx<maxIdx)?'':'none';
+  }
+}
+
+async function advanceFromPropose(){
+  if(_advancing) return; _advancing=true;
+  try{
+    const data=gameData;
+    const films=data.films||{};
+    const filmIds=Object.keys(films);
+    const mode=data.settings?.mode||'all';
+    const rateTimer=data.settings?.rateTimer||0;
+    if(filmIds.length===0) return;
+    if(mode==='vote'){
+      const voteTimer=data.settings?.voteTimer||0;
+      await roomRef.update({phase:'vote',readonly:null,maxPhase:'vote',filmVotes:{},voteReady:{},voterDetails:{},watchVotes:{},watchVoteReady:{},watchDetails:{},watchedOutIds:null,
+        voteStartTime:firebase.database.ServerValue.TIMESTAMP,
+        voteTimer:voteTimer});
+      lastVoteEndTime=0;
+    } else {
+      await roomRef.update({phase:'rate',readonly:null,maxPhase:'rate',filmsToRate:filmIds,ratings:{},rateReady:{},
+        rateStartTime:firebase.database.ServerValue.TIMESTAMP,
+        rateTimer:rateTimer});
+    }
+  }finally{_advancing=false;}
+}
+
+async function hostForcePropose(){if(gameData.host!==myId)return;_advancing=false;await advanceFromPropose();}
+
+async function confirmPropose(){
+  if(!selectedFilm)return;
+  const f=selectedFilm;
+  const filmId=f.id||('f_'+Date.now());
+  const noteEl=document.getElementById('proposer-note');
+  const proposerNote=(noteEl?noteEl.value.trim():'')||(f._note||'');
+  await roomRef.child('films/'+filmId).set({id:filmId,title:f.title,year:f.year||'',poster:f.poster||null,imdbId:f.imdbId||null,imdbRating:f.imdbRating||null,imdbVotes:f.imdbVotes||null,proposerId:myId,proposerName:myName,proposerNote:proposerNote||null});
+  await roomRef.child('proposeReady/'+myId).set(true);
+  selectedFilm=null;
+}
+
+async function changePropose(){
+  // Önceki filmi sil
+  const films=gameData.films||{};
+  const myFilm=Object.entries(films).find(([id,f])=>f.proposerId===myId);
+  if(myFilm) await roomRef.child('films/'+myFilm[0]).remove();
+  await roomRef.child('proposeReady/'+myId).remove();
+  selectedFilm=null;
+  document.getElementById('fsi').value='';
+  document.getElementById('sra').innerHTML='';
+  document.getElementById('sfp').style.display='none';
+  document.getElementById('cpb').style.display='none';
+}
+
+async function skipPropose(){
+  await roomRef.child('proposeReady/'+myId).set(true);
+}
+
+// ===== VOTE =====
+// myWatchVotes: bu turdaki izlendi seçimlerim (sadece ilk tur, isTie=false)
+let myWatchVotes=[];
+
+
+function renderVote(){
+  showS('vote');
+  const data=gameData;
+  const players=data.players||{};
+  const films=Object.values(data.films||{});
+  const filmVotes=data.filmVotes||{};
+  const voteReady=data.voteReady||{};
+  const voterDetails=data.voterDetails||{};
+  const settings=data.settings||{filmsToWatch:4,votesPerPlayer:4,voteTimer:0};
+  const hideProposer=!!settings.hideProposer;
+  const watchThreshold=settings.watchThreshold||1;
+  const total=Object.keys(players).length;
+  const done=Object.keys(voteReady).length;
+  const isTie=!!data.isTiebreak;
+  const tiedIds=data.tiedFilms||null;
+  const confirmedIds=data.confirmedFilms||[];
+  const confirmedFilms=confirmedIds.map(id=>films.find(f=>f.id===id)).filter(Boolean);
+  const displayFilms=tiedIds?films.filter(f=>tiedIds.includes(f.id)):films;
+  const maxVotes=isTie?(data.neededFromTied||1):(settings.votesPerPlayer||4);
+  const myDone=!!voteReady[myId];
+  const isReadonly=!!data.readonly;
+
+  // İzlendi oylama — sadece ilk turda (isTie=false)
+  const watchVotes=data.watchVotes||{};
+  const watchVoteReady=data.watchVoteReady||{};
+  const watchDetails=data.watchDetails||{};
+  const myWatchDone=!!(watchVoteReady&&watchVoteReady[myId]);
+  const watchDoneCount=Object.keys(watchVoteReady).length;
+  // İzlendi oylaması: sadece mode=vote ve ilk turda göster
+  const showWatchSection=!isTie&&(data.settings?.mode==='vote');
+
+  // Status bar
+  const wsb=document.getElementById('watch-status-bar');
+  if(wsb) wsb.style.display=showWatchSection?'':'none';
+  const wdc=document.getElementById('watch-done-count');
+  if(wdc) wdc.textContent=watchDoneCount+' / '+total;
+  const thresholdHint=document.getElementById('watch-threshold-hint');
+  if(thresholdHint) thresholdHint.textContent='Eşik: '+watchThreshold+' kişi';
+
+  const voteStartTime=Number(data.voteStartTime)||0;
+  const voteTimer=Number(data.voteTimer)||0;
+  const voteEndTime=voteStartTime>0&&voteTimer>0?voteStartTime+voteTimer*1000:(Number(data.voteEndTime)||0);
+
+  document.getElementById('vote-subtitle').textContent=isTie
+    ?'⚖️ Eşitlik! '+data.neededFromTied+' film daha seçilecek'
+    :'Herkes '+maxVotes+' oy kullanır — en çok oy alan '+settings.filmsToWatch+' film seçilir';
+  const selectHint=document.getElementById('vote-select-hint');
+  if(selectHint) selectHint.textContent=showWatchSection
+    ?maxVotes+' seçim oyun + daha önce izlediğin filmleri işaretleyebilirsin'
+    :maxVotes+' oy hakkın var. Kendi filmini oylayamazsın.';
+
+  document.getElementById('vote-done-count').textContent=done+' / '+total;
+  document.getElementById('vote-remaining').textContent=maxVotes-myVotes.length;
+  if(gameData.host===myId) document.getElementById('host-vote-btn').style.display='';
+
+  if(!isReadonly){
+    // myDone = hem seçim hem izlendi onaylandı (isTie'da sadece seçim yeterli)
+    const bothDone = showWatchSection ? (myDone && myWatchDone) : myDone;
+    document.getElementById('confirm-vote-btn').style.display=bothDone?'none':'';
+    document.getElementById('vote-confirmed-msg').style.display=bothDone?'':'none';
+    document.getElementById('confirm-vote-btn').disabled=myVotes.length<maxVotes;
+  } else {
+    document.getElementById('confirm-vote-btn').style.display='none';
+    document.getElementById('vote-confirmed-msg').style.display='none';
+  }
+
+  const maxTotal=total*maxVotes;
+
+  // Seçim oy barlarını canlı güncelle
+  displayFilms.forEach(f=>{
+    const vc=filmVotes[f.id]||0;
+    const pct=maxTotal>0?Math.round((vc/maxTotal)*100):0;
+    const voterNames=Object.entries(voterDetails).filter(([pid,v])=>v&&v[f.id]).map(([pid])=>players[pid]?.name||'?').join(', ');
+    const bar=document.getElementById('vbar-'+f.id);
+    const cnt=document.getElementById('vcnt-'+f.id);
+    const who=document.getElementById('vwho-'+f.id);
+    if(bar) bar.style.width=pct+'%';
+    if(cnt) cnt.textContent=vc+' oy';
+    if(who) who.textContent=voterNames;
+  });
+
+  // İzlendi barlarını canlı güncelle
+  if(showWatchSection){
+    films.forEach(f=>{
+      const wc=watchVotes[f.id]||0;
+      const isOver=wc>=watchThreshold;
+      const wcnt=document.getElementById('wcnt-'+f.id);
+      const wwho=document.getElementById('wwho-'+f.id);
+      const wbar=document.getElementById('wbar-'+f.id);
+      const wfc=document.getElementById('wfc-badge-'+f.id);
+      if(wcnt){ wcnt.textContent=wc+' kişi izlemiş'; wcnt.style.color=isOver?'var(--red)':'var(--mut)'; }
+      if(wwho){ const names=Object.entries(watchDetails).filter(([pid,v])=>v&&v[f.id]).map(([pid])=>players[pid]?.name||'?').join(', '); wwho.textContent=names; }
+      if(wbar){ wbar.style.width=Math.min(100,total>0?Math.round((wc/total)*100):0)+'%'; wbar.style.background=isOver?'var(--red)':'var(--acc)'; }
+      if(wfc){ wfc.style.display=isOver?'':'none'; }
+    });
+  }
+
+  // Film listesini oluştur — tiebreak veya listKey değişince yeniden yaz
+  const bothDone2=showWatchSection?(myDone&&myWatchDone):myDone;
+  const listKey=(isTie?'tie':'normal')+(voteStartTime||voteEndTime||'')+(bothDone2?'done':'');
+  const listEl=document.getElementById('vote-films-list');
+  if(listEl.dataset.listKey!==listKey){
+    listEl.dataset.listKey=listKey;
+    myVotes=[];
+    myWatchVotes=[];
+
+    // Eşitlik: kesin seçilenleri üstte göster
+    const confirmedSection=isTie&&confirmedFilms.length?
+      '<div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--grn);margin-bottom:8px;">✅ Kesin Seçilen Filmler</div>'+
+      confirmedFilms.map(f=>'<div class="fc" style="border-color:var(--grn);background:rgba(82,201,138,.04);margin-bottom:8px;">'+
+        '<div class="fch">'+(f.poster?'<img class="fpo" src="'+f.poster+'" onerror="this.style.display=\'none\'">':'<div class="fpl">🎬</div>')+
+        '<div class="fi"><div class="ft">'+safe(f.title||'')+'</div><div class="fm">'+safe(f.year||'')+'</div></div>'+
+        '<div style="color:var(--grn);font-size:20px;padding-left:8px;">✓</div></div></div>').join('')+
+      '<div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gld);margin:12px 0 8px;">⚖️ Eşit Oylu Filmler — Aralarından Seç</div>'
+      :'';
+
+    listEl.innerHTML=confirmedSection+displayFilms.map(f=>{
+      const vc=filmVotes[f.id]||0;
+      const pct=maxTotal>0?Math.round((vc/maxTotal)*100):0;
+      const isOwn=f.proposerId===myId;
+      const voterNames=Object.entries(voterDetails).filter(([pid,v])=>v&&v[f.id]).map(([pid])=>players[pid]?.name||'?').join(', ');
+      const wc=watchVotes[f.id]||0;
+      const isOver=wc>=watchThreshold;
+      const watcherNames=Object.entries(watchDetails).filter(([pid,v])=>v&&v[f.id]).map(([pid])=>players[pid]?.name||'?').join(', ');
+      const watchPct=Math.min(100,total>0?Math.round((wc/total)*100):0);
+
+      // Seçim checkbox satırı
+      const selectRow=(!myDone&&!isOwn&&!isReadonly)
+        ?'<label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">'+
+          '<input type="checkbox" id="vc-'+f.id+'" onclick="togV(\''+f.id+'\','+maxVotes+')" style="width:18px;height:18px;accent-color:var(--gld);cursor:pointer;">'+
+          '<span style="font-size:12px;color:var(--mut);">Seçmek istiyorum</span></label>'
+        :isOwn?'<span style="font-size:11px;color:var(--mut);font-style:italic;">🚫 Kendi filmini oylayamazsın</span>':'';
+
+      // İzlendi checkbox satırı — sadece ilk turda, kendi filmi değilse
+      const watchRow=showWatchSection&&!isOwn&&!isReadonly&&!myWatchDone
+        ?'<label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px;">'+
+          '<input type="checkbox" id="wc-'+f.id+'" onclick="togW(\''+f.id+'\')" style="width:18px;height:18px;accent-color:var(--red);cursor:pointer;">'+
+          '<span style="font-size:12px;color:var(--mut);">Daha önce izledim</span></label>'
+        :'';
+
+      const noteHtml=f.proposerNote
+        ?'<div style="font-size:10px;font-style:italic;color:var(--mut);line-height:1.4;text-align:right;max-width:90px;flex-shrink:0;">&#8220;'+safe(f.proposerNote)+'&#8221;</div>'
+        :'';
+      return '<div class="fc" id="vfc-'+f.id+'" style="'+(isOwn?'opacity:.5;':'')+'">'+
+        '<div class="fch">'+(f.poster?'<img class="fpo" src="'+f.poster+'" onerror="this.style.display=\'none\'">':'<div class="fpl">🎬</div>')+
+        '<div class="fi" style="flex:1;min-width:0;">'+
+          '<div class="ft">'+safe(f.title||'')+'</div>'+
+          '<div class="fm">'+safe(f.year||'')+'</div>'+
+          (f.imdbRating?'<div class="fib">⭐ '+f.imdbRating+(f.imdbVotes?' · '+fmtVotes(f.imdbVotes):'')+' </div>':'')+
+          (!hideProposer?'<div class="fp">✦ '+safe(f.proposerName)+'</div>':'')+
+          '<div class="fls">'+(f.imdbId?'<a href="https://www.imdb.com/title/'+f.imdbId+'" target="_blank" class="lb">🎬 IMDb</a>':'')+
+          '<a href="'+ytLink(f.title,f.year,f.imdbId)+'" target="_blank" class="lb">▶ Fragman</a></div>'+
+        '</div>'+noteHtml+'</div>'+
+        // Seçim oy barı
+        '<div style="margin-top:8px;">'+
+          '<div style="font-size:9px;color:var(--mut);letter-spacing:1px;margin-bottom:4px;">SEÇİM OYU</div>'+
+          '<div class="vote-bar"><div class="vote-fill" id="vbar-'+f.id+'" style="width:'+pct+'%"></div></div>'+
+          '<div class="vote-info"><span class="vote-count" id="vcnt-'+f.id+'">'+vc+' oy</span><span class="vote-names" id="vwho-'+f.id+'">'+voterNames+'</span></div>'+
+        '</div>'+
+        // İzlendi barı — sadece ilk turda
+        (showWatchSection?
+          '<div style="margin-top:8px;">'+
+            '<div style="font-size:9px;color:'+(isOver?'var(--red)':'var(--mut)')+';letter-spacing:1px;margin-bottom:4px;">'+
+              'DAH. ÖNCE İZLENDİ'+
+              '<span id="wfc-badge-'+f.id+'" style="display:'+(isOver?'':'none')+';margin-left:6px;background:var(--red);color:#fff;border-radius:3px;padding:1px 5px;font-size:8px;">ELENDİ</span>'+
+            '</div>'+
+            '<div class="vote-bar"><div id="wbar-'+f.id+'" style="height:100%;border-radius:3px;background:'+(isOver?'var(--red)':'var(--acc)')+';width:'+watchPct+'%;transition:width .5s;"></div></div>'+
+            '<div class="vote-info"><span class="vote-count" id="wcnt-'+f.id+'" style="color:'+(isOver?'var(--red)':'var(--mut)')+';">'+wc+' kişi izlemiş</span><span class="vote-names" id="wwho-'+f.id+'">'+watcherNames+'</span></div>'+
+          '</div>'
+        :'')+
+        // Checkbox'lar
+        ((selectRow||watchRow)?
+          '<div class="mt8" style="display:flex;flex-direction:column;gap:6px;">'+selectRow+watchRow+'</div>'
+        :'')+
+      '</div>';
+    }).join('');
+  }
+
+  // Nav butonları
+  {
+    const phases=getActivePhases();
+    const maxPhase=getMaxPhase();
+    const maxIdx=phases.indexOf(maxPhase);
+    const curIdx=phases.indexOf('vote');
+    const backBtn=document.getElementById('vote-back-btn');
+    const fwdBtn=document.getElementById('vote-fwd-btn');
+    if(backBtn) backBtn.style.display=(curIdx>0)?'':'none';
+    if(fwdBtn) fwdBtn.style.display=(curIdx<maxIdx)?'':'none';
+  }
+}
+
+function togV(id,max){
+  const already=myVotes.includes(id);
+  if(!already){
+    if(myVotes.length>=max) return;
+    myVotes.push(id);
+  } else {
+    myVotes=myVotes.filter(x=>x!==id);
+  }
+  const cb=document.getElementById('vc-'+id);
+  if(cb) cb.checked=!already;
+  const fc=document.getElementById('vfc-'+id);
+  if(fc) fc.style.borderColor=myVotes.includes(id)?'var(--gld)':'var(--bdr)';
+  document.getElementById('vote-remaining').textContent=max-myVotes.length;
+  document.getElementById('confirm-vote-btn').disabled=myVotes.length<max;
+  document.querySelectorAll('#vote-films-list input[id^="vc-"]').forEach(c=>{
+    if(!myVotes.includes(c.id.replace('vc-',''))){
+      c.disabled=myVotes.length>=max;
+    }
+  });
+}
+
+function togW(id){
+  const already=myWatchVotes.includes(id);
+  if(already){ myWatchVotes=myWatchVotes.filter(x=>x!==id); }
+  else { myWatchVotes.push(id); }
+  const cb=document.getElementById('wc-'+id);
+  if(cb) cb.checked=!already;
+  const fc=document.getElementById('vfc-'+id);
+  if(fc) fc.style.borderColor=myWatchVotes.includes(id)?'var(--red)':myVotes.includes(id)?'var(--gld)':'var(--bdr)';
+}
+
+// Tek butonla hem seçim hem izlendi oylarını geri al
+async function undoBothVotes(){
+  const data=gameData;
+  const isTie=!!data.isTiebreak;
+  const filmVotes=data.filmVotes||{};
+  const voterDetails=data.voterDetails||{};
+  const watchVotes=data.watchVotes||{};
+  const watchDetails=data.watchDetails||{};
+  const updates={};
+  // Seçim oylarını geri al
+  const myPrevVotes=Object.keys(voterDetails[myId]||{});
+  myPrevVotes.forEach(id=>{
+    updates['filmVotes/'+id]=Math.max(0,(filmVotes[id]||0)-1);
+    updates['voterDetails/'+myId+'/'+id]=null;
+  });
+  updates['voteReady/'+myId]=null;
+  myVotes=[];
+  // İzlendi oylarını geri al (sadece ilk turda geçerli)
+  if(!isTie){
+    const myPrevWatch=Object.keys(watchDetails[myId]||{});
+    myPrevWatch.forEach(id=>{
+      updates['watchVotes/'+id]=Math.max(0,(watchVotes[id]||0)-1);
+      updates['watchDetails/'+myId+'/'+id]=null;
+    });
+    updates['watchVoteReady/'+myId]=null;
+    myWatchVotes=[];
+  }
+  const listEl=document.getElementById('vote-films-list');
+  if(listEl) listEl.dataset.listKey='';
+  await roomRef.update(updates);
+  renderVote();
+}
+
+// Eski undo fonksiyonları (timer callback için geriye dönük uyumluluk)
+async function undoVote(){ await undoBothVotes(); }
+async function undoWatchVote(){ await undoBothVotes(); }
+// Tek butonla hem seçim hem izlendi oylarını onayla
+async function confirmBothVotes(){
+  if(gameData.voteReady&&gameData.voteReady[myId]) return;
+  const data=gameData;
+  const isTie=!!data.isTiebreak;
+  const filmVotes=data.filmVotes||{};
+  const watchVotes=data.watchVotes||{};
+  const updates={};
+  myVotes.forEach(id=>{updates['filmVotes/'+id]=(filmVotes[id]||0)+1;updates['voterDetails/'+myId+'/'+id]=true;});
+  updates['voteReady/'+myId]=true;
+  if(!isTie&&!(gameData.watchVoteReady&&gameData.watchVoteReady[myId])){
+    myWatchVotes.forEach(id=>{updates['watchVotes/'+id]=(watchVotes[id]||0)+1;updates['watchDetails/'+myId+'/'+id]=true;});
+    updates['watchVoteReady/'+myId]=true;
+  }
+  await roomRef.update(updates);
+  myVotes=[];
+  myWatchVotes=[];
+}
+// Geriye dönük uyumluluk
+async function confirmVote(){ await confirmBothVotes(); }
+async function confirmWatchVote(){
+  if(gameData.watchVoteReady&&gameData.watchVoteReady[myId]) return;
+  const data=gameData; const watchVotes=data.watchVotes||{}; const updates={};
+  myWatchVotes.forEach(id=>{updates['watchVotes/'+id]=(watchVotes[id]||0)+1;updates['watchDetails/'+myId+'/'+id]=true;});
+  updates['watchVoteReady/'+myId]=true;
+  await roomRef.update(updates); myWatchVotes=[];
+}
+
+async function hostForceVote(){if(gameData.host!==myId)return;_processingVote=false;await processVoteResults();}
+
+async function processVoteResults(){
+  if(_processingVote) return; _processingVote=true;
+  try{
+  const data=gameData;
+  const films=Object.values(data.films||{});
+  const filmVotes=data.filmVotes||{};
+  const voterDetails=data.voterDetails||{};
+  const players=data.players||{};
+  const settings=data.settings||{filmsToWatch:4};
+  const filmsToWatch=settings.filmsToWatch||4;
+  const watchThreshold=settings.watchThreshold||1;
+  const isTie=!!data.isTiebreak;
+  const tiedIds=data.tiedFilms||null;
+
+  // İzlendi oylaması — sadece ilk turda uygulanır
+  // Bir film eşik ve üzerinde "izlendi" oyu almışsa kesin olarak elenir,
+  // ek oylamalarda bu kural tekrar işletilmez (zaten ilk turda tespit edildi)
+  const watchVotes=data.watchVotes||{};
+  const watchedOutIds=!isTie
+    ? films.filter(f=>(watchVotes[f.id]||0)>=watchThreshold).map(f=>f.id)
+    : (data.watchedOutIds||[]); // ek turlarda ilk turdaki listeyi koru
+
+  // Oy kullanmayan oyuncuların filmlerini eleyin
+  let eligibleFilms=films.filter(f=>!watchedOutIds.includes(f.id));
+  const voterUids=Object.keys(voterDetails);
+  if(voterUids.length>0){
+    const filtered=eligibleFilms.filter(f=>voterUids.includes(f.proposerId));
+    if(filtered.length>0) eligibleFilms=filtered;
+  }
+
+  const displayFilms=tiedIds?eligibleFilms.filter(f=>tiedIds.includes(f.id)):eligibleFilms;
+  const alreadyConfirmed=data.confirmedFilms||[];
+  const needed=isTie?(data.neededFromTied||1):filmsToWatch;
+
+  const sorted=[...displayFilms].sort((a,b)=>(filmVotes[b.id]||0)-(filmVotes[a.id]||0));
+  let confirmed=[],tied=[];let i=0;
+  while(i<sorted.length&&confirmed.length<needed){
+    const v=filmVotes[sorted[i].id]||0;
+    const grp=sorted.filter(f=>(filmVotes[f.id]||0)===v);
+    const left=needed-confirmed.length;
+    if(grp.length<=left){confirmed.push(...grp);i+=grp.length;}
+    else{tied=grp;break;}
+  }
+  const allConfirmed=[...alreadyConfirmed,...confirmed.map(f=>f.id)];
+  const stillNeeded=filmsToWatch-allConfirmed.length;
+  const totalVotes=Object.values(filmVotes).reduce((s,v)=>s+(v||0),0);
+  const prevTiedIds=data.tiedFilms||null;
+  const sameAsBefore=prevTiedIds&&tied.length>0&&tied.every(f=>prevTiedIds.includes(f.id));
+  const voteTimer=gameData.settings?.voteTimer||0;
+
+  // Hiç oy yoksa — elenmemiş filmler arasında yeniden oylama aç
+  if(totalVotes===0){
+    await roomRef.update({phase:'vote',confirmedFilms:[],tiedFilms:null,neededFromTied:null,filmVotes:{},voteReady:{},voterDetails:{},isTiebreak:false,
+      watchedOutIds,
+      voteStartTime:firebase.database.ServerValue.TIMESTAMP,
+      voteTimer:voteTimer});
+    lastVoteEndTime=0;
+    return;
+  }
+
+  // Eşitlik ve çözülebilir — izlendi listesi korunarak ek oylama açılır
+  if(tied.length>0&&stillNeeded>0&&!sameAsBefore){
+    await roomRef.update({phase:'vote',confirmedFilms:allConfirmed,tiedFilms:tied.map(f=>f.id),neededFromTied:stillNeeded,filmVotes:{},voteReady:{},voterDetails:{},isTiebreak:true,
+      watchedOutIds,
+      voteStartTime:firebase.database.ServerValue.TIMESTAMP,
+      voteTimer:voteTimer});
+    lastVoteEndTime=0;
+  } else {
+    // Eşitlik çözülemezse rastgele seç
+    if(tied.length>0&&stillNeeded>0){
+      const shuffled=[...tied].sort(()=>Math.random()-0.5);
+      for(let j=0;j<stillNeeded&&j<shuffled.length;j++) allConfirmed.push(shuffled[j].id);
+    }
+    const finalIds=allConfirmed.length>0?allConfirmed:sorted.slice(0,filmsToWatch).map(f=>f.id);
+    const rateTimer=gameData.settings?.rateTimer||0;
+    await roomRef.update({phase:'rate',readonly:null,maxPhase:'rate',filmsToRate:finalIds,ratings:{},rateReady:{},isTiebreak:false,
+      rateStartTime:firebase.database.ServerValue.TIMESTAMP,
+      rateTimer:rateTimer});
+  }
+  }finally{_processingVote=false;}
+}
+function renderRate(){
+  showS('rate');
+  const data=gameData;
+  const players=data.players||{};
+  const filmsToRate=(data.filmsToRate||[]).map(id=>data.films?.[id]).filter(Boolean);
+  const rateReady=data.rateReady||{};
+  const ratings=data.ratings||{};
+  const total=Object.keys(players).length;
+  const done=Object.keys(rateReady).length;
+  const rateStartTime=Number(data.rateStartTime)||0;
+  const rateTimerSec=Number(data.rateTimer)||(gameData.settings?.rateTimer||0);
+  const rateEndTime=rateStartTime>0&&rateTimerSec>0 ? rateStartTime+rateTimerSec*1000 : (Number(data.rateEndTime)||0);
+  const hasTimer=rateEndTime>0;
+  document.getElementById('rate-done-count').textContent=done+' / '+total;
+  if(gameData.host===myId)document.getElementById('host-rate-btn').style.display='';
+  const myDone=!!rateReady[myId];
+  const isReadonly=!!data.readonly;
+  if(isReadonly){
+
+  } else {
+    const rdMsg=document.getElementById('rate-readonly-msg');
+    if(rdMsg) rdMsg.remove();
+  }
+  // Süre varsa "kaydet" butonu her zaman görünsün (değiştirebilsin), yoksa normal davran
+  document.getElementById('confirm-rate-btn').style.display=isReadonly?'none':(!myDone||hasTimer)?'':'none';
+  document.getElementById('confirm-rate-btn').textContent=myDone?'↻ Puanlarımı Güncelle':'✓ Puanlarımı Kaydet';
+  document.getElementById('rate-confirmed-msg').style.display=myDone&&!hasTimer?'':'none';
+
+  const hideProposer=!!gameData.settings?.hideProposer;
+  const reactions=data.reactions||{};
+  document.getElementById('rate-films-list').innerHTML=filmsToRate.map(f=>{
+    const myR=ratings[myId]?.[f.id]??7;
+    const isOwn=f.proposerId===myId;
+    // Yorumlar: reactions/filmId/commentId yapısı — kişi başı birden fazla yorum
+    const filmRxns=reactions[f.id]||{};
+    const allComments=Object.values(filmRxns)
+      .filter(c=>c&&c.comment)
+      .sort((a,b)=>(a.ts||0)-(b.ts||0));
+    const visibleComments=allComments.slice(0,2);
+    const hiddenCount=allComments.length-2;
+    const commentsHtml=allComments.length
+      ? `<div id="comments-wrap-${f.id}">
+          ${visibleComments.map(c=>`<div class="comment-item"><div class="ci-name">${safe(c.name)}</div><div class="ci-text">${safe(c.comment)}</div></div>`).join('')}
+          ${hiddenCount>0
+            ? `<div id="comments-hidden-${f.id}" style="display:none;">${allComments.slice(2).map(c=>`<div class="comment-item"><div class="ci-name">${safe(c.name)}</div><div class="ci-text">${safe(c.comment)}</div></div>`).join('')}</div>
+               <button onclick="toggleComments('${f.id}',${allComments.length})" id="comments-toggle-${f.id}" style="background:none;border:none;color:var(--acc);font-size:11px;cursor:pointer;font-family:inherit;padding:2px 0;margin-top:2px;">+ ${hiddenCount} yorum daha</button>`
+            : ''}
+        </div>`
+      : '';
+    return `<div class="fc ani" style="${isOwn?'opacity:.5;':''}">
+      <div class="fch">${f.poster?`<img class="fpo" src="${f.poster}" onerror="this.style.display='none'">`:`<div class="fpl">🎬</div>`}
+        <div class="fi"><div class="ft">${safe(f.title||'')}</div><div class="fm">${safe(f.year||"")}</div>${!hideProposer?`<div class="fp">✦ ${safe(f.proposerName)}</div>`:''}</div></div>
+      ${isOwn
+        ?`<div style="margin-top:8px;font-size:11px;color:var(--mut);font-style:italic;">🚫 Kendi filmine puan veremezsin</div>`
+        :`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr);">
+            <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:8px;">Puanın (1-10)</div>
+            <div class="siw"><input type="range" min="1" max="10" value="${myR}" step="0.5" oninput="updS('${f.id}',this.value)" id="rng-${f.id}"><div class="sd" id="sd-${f.id}">${myR}</div></div>
+          </div>`
+      }
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr);">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:8px;">💬 Yorumlar</div>
+        ${commentsHtml||'<p style="font-size:11px;color:var(--mut);">Henüz yorum yok</p>'}
+        ${!isReadonly?`<div style="display:flex;gap:6px;margin-top:8px;">
+          <textarea class="comment-input" id="rc-${f.id}" maxlength="200" placeholder="Yorum yaz..." rows="2" style="flex:1;"></textarea>
+          <button onclick="submitComment('${f.id}')" style="align-self:flex-end;background:var(--acc);border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:11px;cursor:pointer;font-family:inherit;white-space:nowrap;">Gönder</button>
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Geri sayım listenGame'de yönetiliyor
+  // Süre yoksa herkes puanladıysa host otomatik ilerler
+  if(!hasTimer&&isHost&&done>=total&&!isReadonly) processRateResults();
+
+  // Nav butonlarını güncelle (herkes için)
+  {
+    const phases=getActivePhases();
+    const maxPhase=getMaxPhase();
+    const maxIdx=phases.indexOf(maxPhase);
+    const curIdx=phases.indexOf('rate');
+    const backBtn=document.getElementById('rate-back-btn');
+    const fwdBtn=document.getElementById('rate-fwd-btn');
+    if(backBtn) backBtn.style.display=(curIdx>0)?'':'none';
+    if(fwdBtn) fwdBtn.style.display=(curIdx<maxIdx)?'':'none';
+  }
+}
+
+function updS(id,v){document.getElementById('sd-'+id).textContent=parseFloat(v).toFixed(1).replace('.0','');}
+
+async function submitComment(filmId){
+  const el=document.getElementById('rc-'+filmId);
+  if(!el) return;
+  const comment=el.value.trim();
+  if(!comment) return;
+  const cid=genId(); // benzersiz yorum ID'si
+  await roomRef.child('reactions/'+filmId+'/'+cid).set({
+    uid:myId,
+    name:myName,
+    comment,
+    ts:firebase.database.ServerValue.TIMESTAMP
+  });
+  el.value='';
+}
+
+function toggleResComments(filmId, total){
+  const hidden=document.getElementById('res-comments-hidden-'+filmId);
+  const btn=document.getElementById('res-toggle-'+filmId);
+  if(!hidden||!btn) return;
+  const isOpen=hidden.style.display!=='none';
+  hidden.style.display=isOpen?'none':'';
+  btn.textContent=isOpen?`+ ${total-2} yorum daha`:'Daha az göster';
+}
+
+function toggleComments(filmId, total){
+  const hidden=document.getElementById('comments-hidden-'+filmId);
+  const btn=document.getElementById('comments-toggle-'+filmId);
+  if(!hidden||!btn) return;
+  const isOpen=hidden.style.display!=='none';
+  hidden.style.display=isOpen?'none':'';
+  btn.textContent=isOpen?`+ ${total-2} yorum daha`:'Daha az göster';
+}
+
+async function confirmRating(){
+  const data=gameData;
+  const filmsToRate=data.filmsToRate||[];
+  const films=data.films||{};
+  const myRatings={};
+  filmsToRate.forEach(id=>{
+    const f=films[id];
+    if(f&&f.proposerId===myId) return;
+    const el=document.getElementById('rng-'+id);
+    if(el) myRatings[id]=parseFloat(el.value);
+  });
+  await roomRef.child('ratings/'+myId).set(myRatings);
+  await roomRef.child('rateReady/'+myId).set(true);
+}
+
+async function undoRating(){
+  await roomRef.child('rateReady/'+myId).remove();
+  // Sayacı sıfırla ki tekrar başlasın
+  rateCountdownStarted=false;
+}
+
+async function hostForceRate(){if(gameData.host!==myId)return;_processingRate=false;await processRateResults();}
+
+async function processRateResults(){
+  if(_processingRate) return; _processingRate=true;
+  try{
+    const data=gameData;
+    const filmsToRate=data.filmsToRate||[];
+    const ratings=data.ratings||{};
+    const films=data.films||{};
+    const scores=filmsToRate.map(id=>{
+      const f=films[id];
+      const rs=Object.values(ratings).map(r=>r[id]).filter(v=>v!==undefined);
+      const avg=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length):0;
+      return {...f,avg:parseFloat(avg.toFixed(2)),rc:rs.length};
+    }).sort((a,b)=>b.avg-a.avg);
+    if(isHost){
+      await saveGameToHistory(scores);
+    }
+    await roomRef.update({phase:'results',finalScores:scores});
+  // Oda 30 dakika sonra otomatik silinsin
+  // Neden: Tamamlanan odalar Firebase'de birikmesini önler
+  setTimeout(async()=>{
+    try{ if(gameData.phase==='results') await roomRef.remove(); }catch(e){}
+  }, 30*60*1000);
+  }finally{_processingRate=false;}
+}
+
+// ===== RESULTS =====
+function renderResults(){
+  showS('results');
+  gtag('event','oyun_tamamlandi',{event_category:'oyun',event_label:'sonuc_ekrani'});
+  const scores=gameData.finalScores||[];
+  if(!scores.length)return;
+  const w=scores[0];
+  document.getElementById('results-winner').innerHTML=`<div class="wb ani"><div style="font-size:36px;margin-bottom:8px">🏆</div><div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gld);opacity:.7;margin-bottom:4px">Kazanan Film</div><h2>${w.title}</h2><div style="font-size:11px;color:var(--mut);margin-bottom:12px">✦ ${w.proposerName}'nin önerisi</div><div class="ws">${w.avg}</div><div style="font-size:10px;color:var(--mut);margin-top:2px">ortalama puan / 10</div></div>`;
+  const reactions=gameData.reactions||{};
+  const players=gameData.players||{};
+  document.getElementById('results-list').innerHTML=scores.map((f,i)=>{
+    // Bu film için tüm reaksiyonları topla
+    const filmComments=Object.values(reactions[f.id]||{})
+      .filter(c=>c&&c.comment)
+      .sort((a,b)=>(a.ts||0)-(b.ts||0));
+    const visibleC=filmComments.slice(0,2);
+    const hiddenC=filmComments.length-2;
+    const commentsBlock=filmComments.length
+      ?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bdr);">
+          <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:6px;">💬 Yorumlar</div>
+          <div id="res-comments-wrap-${f.id}">
+            ${visibleC.map(c=>`<div class="comment-item"><div class="ci-name">${safe(c.name)}</div><div class="ci-text">${safe(c.comment)}</div></div>`).join('')}
+            ${hiddenC>0
+              ?`<div id="res-comments-hidden-${f.id}" style="display:none;">${filmComments.slice(2).map(c=>`<div class="comment-item"><div class="ci-name">${safe(c.name)}</div><div class="ci-text">${safe(c.comment)}</div></div>`).join('')}</div>
+                <button onclick="toggleResComments('${f.id}',${filmComments.length})" id="res-toggle-${f.id}" style="background:none;border:none;color:var(--acc);font-size:11px;cursor:pointer;font-family:inherit;padding:2px 0;margin-top:2px;">+ ${hiddenC} yorum daha</button>`
+              :''}
+          </div>
+        </div>`
+      :'';
+    return `<div class="li r${i+1} ani" style="animation-delay:${i*.05}s;flex-direction:column;align-items:stretch;">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <div class="rn">${i+1}</div>
+        ${f.poster?`<img src="${f.poster}" style="width:34px;height:48px;border-radius:5px;object-fit:cover;" onerror="this.style.display='none'">`:`<div style="width:34px;height:48px;border-radius:5px;background:var(--sur2);display:flex;align-items:center;justify-content:center">🎬</div>`}
+        <div class="lii"><div class="lt">${safe(f.title||'')}</div><div class="lp">✦ ${safe(f.proposerName)}</div></div>
+        <div class="lsw"><div class="la">${f.avg}</div><div class="lal">/ 10</div><div class="lv">${f.rc} oy</div></div>
+      </div>
+      ${commentsBlock}
+    </div>`;
+  }).join('');
+}
+
+// ===== SEARCH =====
+function searchF(q){
+  clearTimeout(searchTimeout);
+  const a=document.getElementById('sra');
+  if(!q.trim()){a.innerHTML='';return;}
+  a.innerHTML=`<div class="sr"><div style="padding:11px;text-align:center;color:var(--mut);font-size:11px"><span class="sp"></span> Aranıyor...</div></div>`;
+  searchTimeout=setTimeout(async()=>{
+    try{
+      const r=await fetch(PROXY+'/search?q='+encodeURIComponent(q));
+      const d=await r.json();
+      const results=d.Search||[];
+      if(!results.length){a.innerHTML=manOpt(q);return;}
+      window._SR=results;
+      a.innerHTML='<div class="sr">'+results.slice(0,8).map((f,i)=>`<div class="sri" onclick="selFS(${i})"><img src="${f.Poster!=='N/A'?f.Poster:''}" onerror="this.style.display='none'" style="width:26px;height:38px;border-radius:3px;object-fit:cover;flex-shrink:0;"><div><div style="font-size:12px;font-weight:500">${f.Title}</div><div style="font-size:10px;color:var(--mut)">${f.Year}</div></div></div>`).join('')+'</div>';
+    }catch(e){a.innerHTML=manOpt(q);}
+  },600);
+}
+function manOpt(q){return `<div class="sr"><div class="sri" onclick='selFM("${q.replace(/"/g,"&quot;")}")'><div class="fpl" style="font-size:14px;width:26px;height:38px;">🎬</div><div><div style="font-size:12px;font-weight:500">${q}</div><div style="font-size:10px;color:var(--mut)">Manuel ekle</div></div></div></div>`;}
+function selFM(t){selectedFilm={id:'m_'+Date.now(),title:t,year:'',poster:null,imdbId:null,imdbRating:null,imdbVotes:null};showSF();}
+function selFS(idx){
+  const f=window._SR[idx];if(!f)return;
+  selectedFilm={id:f.imdbID,title:f.Title,year:f.Year,poster:f.Poster!=='N/A'?f.Poster:null,imdbId:f.imdbID,imdbRating:null,imdbVotes:null};
+  showSF();
+  fetch(PROXY+'/detail?id='+f.imdbID).then(r=>r.json()).then(d=>{if(selectedFilm?.id===f.imdbID){selectedFilm.imdbRating=d.imdbRating||null;selectedFilm.imdbVotes=d.imdbVotes||null;showSF();}}).catch(()=>{});
+}
+function showSF(){
+  const f=selectedFilm;
+  document.getElementById('sfp').style.display='';
+  document.getElementById('sfp').innerHTML=`<div class="fc" style="margin:0">
+    <div class="fch">${f.poster?`<img class="fpo" src="${f.poster}" onerror="this.style.display='none'">`:`<div class="fpl">🎬</div>`}
+      <div class="fi">
+        <div class="ft">${safe(f.title||'')}</div>
+        <div class="fm">${safe(f.year||"")}</div>
+        ${f.imdbRating?`<div class="fib">⭐ ${f.imdbRating}${f.imdbVotes?' · '+fmtVotes(f.imdbVotes):''}</div>`:''}
+      </div>
+    </div>
+    <div class="fls">${f.imdbId?`<a href="https://www.imdb.com/title/${f.imdbId}" target="_blank" class="lb">🎬 IMDb</a>`:''}<a href="${ytLink(f.title,f.year,f.imdbId)}" target="_blank" class="lb">▶ Fragman</a></div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr);">
+      <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:6px;">Neden öneriyorsun? <span style="color:var(--acc);font-size:9px;">(anonim · isteğe bağlı)</span></div>
+      <textarea id="proposer-note" class="comment-input" maxlength="160" placeholder="Bu filmi önermek istememin sebebi..." rows="2"></textarea>
+    </div>
+  </div>`;
+  document.getElementById('cpb').style.display='';
+  // Önceki not varsa geri yükle
+  const prev=document.getElementById('proposer-note');
+  if(prev&&selectedFilm._note) prev.value=selectedFilm._note;
+  if(prev) prev.addEventListener('input',()=>{selectedFilm._note=prev.value;});
+}
+
+function startCountdown(seconds,onFinish,elId='vote-countdown'){
+  stopCountdown();
+  const el=document.getElementById(elId);
+  if(!el||seconds<=0){if(el)el.style.display='none';onFinish&&onFinish();return;}
+  el.style.display='block';
+  const endAt=clientNow()+seconds*1000; // bitiş zamanı
+  function fmt(n){return String(n).padStart(2,'0');}
+  function tick(){
+    const rem=Math.ceil((endAt-clientNow())/1000);
+    if(rem<=0){stopCountdown();el.style.display='none';onFinish&&onFinish();return;}
+    const d=Math.floor(rem/86400),h=Math.floor((rem%86400)/3600),m=Math.floor((rem%3600)/60),s=rem%60;
+    el.textContent='⏱ '+(d>0?d+'g ':'')+fmt(h)+':'+fmt(m)+':'+fmt(s);
+    el.style.color=rem<=60?'var(--red)':rem<=300?'#e8a96d':'var(--gld)';
+  }
+  tick();countdownInterval=setInterval(tick,1000);
+}
+function stopCountdown(){
+  if(countdownInterval){clearInterval(countdownInterval);countdownInterval=null;}
+  ['vote-countdown','rate-countdown'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  rateCountdownStarted=false;
+}
+function hideCountdowns(){stopCountdown();}
+
+// ===== HOST SÜRE UZATMA =====
+async function hostExtendVote(){
+  if(gameData.host!==myId) return;
+  const d=parseInt(document.getElementById('ext-vote-d').value)||0;
+  const h=parseInt(document.getElementById('ext-vote-h').value)||0;
+  const m=parseInt(document.getElementById('ext-vote-m').value)||0;
+  const s=parseInt(document.getElementById('ext-vote-s').value)||0;
+  const extra=(d*86400+h*3600+m*60+s)*1000;
+  if(extra<=0){alert('Lütfen bir süre girin!');return;}
+  const voteStartTime=Number(gameData.voteStartTime)||0;
+  const voteTimer=Number(gameData.voteTimer)||0;
+  const currentEnd=voteStartTime>0&&voteTimer>0?voteStartTime+voteTimer*1000:clientNow();
+  const newEnd=Math.max(currentEnd,clientNow())+extra;
+  const newTimer=Math.ceil((newEnd-clientNow())/1000);
+  await roomRef.update({voteStartTime:firebase.database.ServerValue.TIMESTAMP,voteTimer:newTimer});
+  _lastVoteStartTime=0;
+}
+
+async function hostExtendRate(){
+  if(gameData.host!==myId) return;
+  const d=parseInt(document.getElementById('ext-rate-d').value)||0;
+  const h=parseInt(document.getElementById('ext-rate-h').value)||0;
+  const m=parseInt(document.getElementById('ext-rate-m').value)||0;
+  const s=parseInt(document.getElementById('ext-rate-s').value)||0;
+  const extra=(d*86400+h*3600+m*60+s)*1000;
+  if(extra<=0){alert('Lütfen bir süre girin!');return;}
+  const rateStartTime=Number(gameData.rateStartTime)||0;
+  const rateTimer=Number(gameData.rateTimer)||(gameData.settings?.rateTimer||0);
+  const currentEnd=rateStartTime>0&&rateTimer>0?rateStartTime+rateTimer*1000:clientNow();
+  const newEnd=Math.max(currentEnd,clientNow())+extra;
+  const newTimer=Math.ceil((newEnd-clientNow())/1000);
+  await roomRef.update({rateStartTime:firebase.database.ServerValue.TIMESTAMP,rateTimer:newTimer});
+  _lastRateStartTime=0;
+}
+
+// ===== HOST GERİ / İLERİ NAVİGASYON =====
+// phaseOrder: aşama sırası
+const phaseOrder=['propose','vote','rate'];
+
+function getPhaseIndex(phase){return phaseOrder.indexOf(phase);}
+
+// Gerçek aşama sırası (mode=all ise vote atlanır)
+let _localPhase = ''; // host olmayan için lokal faz takibi
+
+function getMaxPhase(){
+  // Firebase'de maxPhase varsa kullan (host yazdı)
+  if(gameData.maxPhase) return gameData.maxPhase;
+  // yoksa mevcut Firebase fazı
+  return gameData.phase||'propose';
+}
+
+function getCurrentDisplayPhase(){
+  // Ekranda hangi faz gösteriliyor
+  const active=document.querySelector('.screen.active')?.id;
+  if(active==='s-propose') return 'propose';
+  if(active==='s-vote') return 'vote';
+  if(active==='s-rate') return 'rate';
+  if(active==='s-results') return 'results';
+  return gameData.phase||'propose';
+}
+
+function getActivePhases(){
+  const mode=gameData.settings?.mode||'all';
+  return mode==='vote'?['propose','vote','rate']:['propose','rate'];
+}
+
+async function navBack(currentPhase){
+  const phases=getActivePhases();
+  // Ekranda hangi fazı gösterdiğimizi oku (lokal navigasyon için)
+  const displayPhase=getCurrentDisplayPhase();
+  const idx=phases.indexOf(displayPhase);
+  if(idx<=0) return;
+  // Host değilse sadece lokal görünümü değiştir
+  if(gameData.host!==myId){
+    const prevPhase=phases[idx-1];
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s-'+prevPhase).classList.add('active');
+    window.scrollTo(0,0);
+    if(prevPhase==='propose') renderPropose();
+    else if(prevPhase==='vote') renderVote();
+    else if(prevPhase==='rate') renderRate();
+    return;
+  }
+
+  const prevPhase=phases[idx-1];
+  // maxPhase: en son ulaşılan gerçek aşama — değişmez
+  const maxPhase=gameData.maxPhase||currentPhase;
+
+  const updates={phase:prevPhase,readonly:true,maxPhase:maxPhase};
+
+  if(prevPhase==='propose'){
+    // öneri aşamasına dön — verileri silme, sadece readonly
+    updates.filmVotes=gameData.filmVotes||{};
+    updates.voteReady=gameData.voteReady||{};
+  } else if(prevPhase==='vote'){
+    // oylama aşamasına dön
+    updates.voteStartTime=gameData.voteStartTime||0;
+    updates.voteTimer=gameData.voteTimer||0;
+    updates.ratings=gameData.ratings||{};
+    updates.rateReady=gameData.rateReady||{};
+  }
+
+  await roomRef.update(updates);
+}
+
+async function navForward(currentPhase){
+  const phases=getActivePhases();
+  // Ekranda hangi fazı gösterdiğimizi oku
+  const displayPhase=getCurrentDisplayPhase();
+  const idx=phases.indexOf(displayPhase);
+  const maxPhase=getMaxPhase();
+  const maxIdx=phases.indexOf(maxPhase);
+
+  // İleri gidebilmek için maxPhase'den önce olmak gerekir
+  if(idx>=maxIdx) return;
+
+  const nextPhase=phases[idx+1];
+  // Host değilse sadece lokal görünümü değiştir
+  if(gameData.host!==myId){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s-'+nextPhase).classList.add('active');
+    window.scrollTo(0,0);
+    if(nextPhase==='propose') renderPropose();
+    else if(nextPhase==='vote') renderVote();
+    else if(nextPhase==='rate') renderRate();
+    else if(nextPhase==='results') renderResults();
+    return;
+  }
+  // nextPhase === maxPhase ise: readonly kaldır (en son aşamaya döndük)
+  const isReturningToMax=(nextPhase===maxPhase);
+
+  const updates={phase:nextPhase};
+  if(isReturningToMax){
+    updates.readonly=null; // kilidi kaldır
+  } else {
+    updates.readonly=true; // hâlâ kilit
+  }
+
+  if(nextPhase==='vote'){
+    updates.voteStartTime=gameData.voteStartTime||0;
+    updates.voteTimer=gameData.voteTimer||0;
+  } else if(nextPhase==='rate'){
+    updates.rateStartTime=gameData.rateStartTime||0;
+    updates.rateTimer=gameData.rateTimer||0;
+  }
+
+  await roomRef.update(updates);
+}
+
+// ===== GEÇMİŞ & İSTATİSTİK =====
+const histRef = db.ref('history');
+
+async function saveGameToHistory(scores){
+  const data=gameData;
+  const players=data.players||{};
+  const ratings=data.ratings||{};
+  const voterDetails=data.voterDetails||{};
+  const filmVotes=data.filmVotes||{};
+
+  // uid → isim map
+  const pmap=Object.fromEntries(Object.entries(players).map(([uid,p])=>[uid,p.name]));
+
+  // Oyuncu puanları: isim → {filmId: puan}
+  const ratingsByPlayer={};
+  Object.entries(ratings).forEach(([uid,rs])=>{
+    ratingsByPlayer[pmap[uid]||uid]=rs;
+  });
+
+  // Kim hangi filme oy verdi
+  const votesByFilm={};
+  Object.entries(voterDetails).forEach(([uid,votes])=>{
+    Object.keys(votes||{}).forEach(filmId=>{
+      if(!votesByFilm[filmId]) votesByFilm[filmId]=[];
+      votesByFilm[filmId].push(pmap[uid]||uid);
+    });
+  });
+
+  const record={
+    date: new Date().toLocaleDateString('tr-TR',{year:'numeric',month:'long',day:'numeric'}),
+    timestamp: Date.now(),
+    roomCode: roomCode,
+    mode: data.settings?.mode||'all',
+    players: Object.values(players).map(p=>p.name),
+    playerUids: Object.keys(players),
+    winner: {title:scores[0].title, proposer:scores[0].proposerName, avg:scores[0].avg, poster:scores[0].poster||null},
+    films: scores.map(f=>({
+      title:f.title, year:f.year||'', proposer:f.proposerName,
+      avg:f.avg, rc:f.rc, poster:f.poster||null, imdbId:f.imdbId||null,
+      imdbRating:f.imdbRating||null, votes:filmVotes[f.id]||0,
+      voters:votesByFilm[f.id]||[], id:f.id
+    })),
+    ratingsByPlayer
+  };
+
+  // Global geçmişe kaydet
+  const ref=await histRef.push(record);
+  const histKey=ref.key;
+
+  // Her oyuncunun kendi profiline ayrı ayrı kaydet
+  // Neden: db.ref().update() kök dizine yazıyor — Firebase kuralları buna izin vermiyor
+  const writePromises=Object.keys(players).map(uid=>
+    db.ref('users/'+uid+'/history/'+histKey).set(true)
+  );
+  await Promise.all(writePromises);
+}
+
+function landTab(t){
+  ['new','hist','stat'].forEach(x=>{
+    document.getElementById('land-'+x).style.display=x===t?'':'none';
+    document.getElementById('lt-'+x).classList.toggle('on',x===t);
+  });
+  if(t==='hist') loadHistory();
+  if(t==='stat') loadStats();
+}
+
+async function loadHistory(){
+  const el=document.getElementById('hist-list');
+  el.innerHTML='<div style="text-align:center;padding:20px;color:var(--mut);"><span class="sp"></span></div>';
+
+  // Kullanıcının oynadığı oyunların key listesini al
+  const userHistSnap=await db.ref('users/'+myId+'/history').once('value');
+  const userHistKeys=userHistSnap.val()||{};
+  const keys=Object.keys(userHistKeys);
+
+  if(!keys.length){el.innerHTML='<div class="card"><p class="tm" style="font-size:13px;">Henüz oyun oynanmamış.</p></div>';return;}
+
+  // Her oyunu global history'den çek
+  const records=[];
+  for(const key of keys){
+    const snap=await histRef.child(key).once('value');
+    if(snap.exists()) records.push({key,...snap.val()});
+  }
+  records.sort((a,b)=>b.timestamp-a.timestamp);
+
+  if(!records.length){el.innerHTML='<div class="card"><p class="tm" style="font-size:13px;">Henüz oyun oynanmamış.</p></div>';return;}
+
+  el.innerHTML=records.map(r=>`
+    <div class="card" style="cursor:pointer;" onclick="toggleHistDetail('${r.key}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="font-size:10px;color:var(--mut);">📅 ${r.date} ${r.mode==='vote'?'· 🗳️':''}</div>
+        <div style="font-size:10px;color:var(--mut);">${(r.players||[]).length} oyuncu</div>
+      </div>
+      <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;margin-bottom:3px;">🏆 ${r.winner.title}</div>
+      <div style="font-size:11px;color:var(--mut);margin-bottom:8px;">✦ ${r.winner.proposer} · ${r.winner.avg}/10</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">${(r.players||[]).map(p=>`<span style="padding:2px 7px;background:var(--sur2);border:1px solid ${p===r.winner.proposer?'rgba(232,201,109,.4)':'var(--bdr)'};color:${p===r.winner.proposer?'var(--gld)':'var(--mut)'};border-radius:20px;font-size:9px;">${p}</span>`).join('')}</div>
+      <div id="hd-${r.key}" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--bdr);">
+        ${(r.films||[]).map((f,i)=>`
+          <div style="background:var(--sur2);border-radius:10px;padding:10px;margin-bottom:7px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:900;color:${i===0?'var(--gld)':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--mut)'};min-width:22px;">${i+1}</div>
+              ${f.poster?`<img src="${f.poster}" style="width:32px;height:46px;border-radius:5px;object-fit:cover;" onerror="this.style.display='none'">`:''}
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:600;">${f.title} ${f.year?`<span style="font-size:10px;color:var(--mut);">(${f.year})</span>`:''}</div>
+                <div style="font-size:10px;color:var(--acc);">✦ ${f.proposer}</div>
+                ${f.imdbRating?`<div style="display:inline-flex;background:#f5c518;color:#000;border-radius:3px;padding:1px 5px;font-size:9px;font-weight:700;margin-top:2px;">IMDb ${f.imdbRating}</div>`:''}
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--gld);">${f.avg}</div>
+                <div style="font-size:9px;color:var(--mut);">/ 10</div>
+              </div>
+            </div>
+            ${r.ratingsByPlayer&&Object.keys(r.ratingsByPlayer).length?`
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--bdr);">
+              ${Object.entries(r.ratingsByPlayer).map(([name,rs])=>{
+                const rating=rs[f.id];
+                if(rating===undefined) return '';
+                return `<span style="padding:2px 8px;background:var(--sur);border:1px solid var(--bdr);border-radius:20px;font-size:10px;"><span style="color:var(--mut);">${name}:</span> <span style="color:var(--gld);font-weight:600;">${rating}</span></span>`;
+              }).join('')}
+            </div>`:''}
+            ${f.voters&&f.voters.length?`<div style="margin-top:4px;font-size:10px;color:var(--mut);">🗳️ ${f.voters.join(', ')}</div>`:''}
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function toggleHistDetail(key){
+  const el=document.getElementById('hd-'+key);
+  if(el) el.style.display=el.style.display==='none'?'':'none';
+}
+
+async function loadStats(){
+  const el=document.getElementById('stat-list');
+  el.innerHTML='<div style="text-align:center;padding:20px;color:var(--mut);"><span class="sp"></span></div>';
+
+  // Sadece bu kullanıcının oynadığı oyunları al
+  const userHistSnap=await db.ref('users/'+myId+'/history').once('value');
+  const keys=Object.keys(userHistSnap.val()||{});
+  if(!keys.length){el.innerHTML='<div class="card"><p class="tm" style="font-size:13px;">İstatistik için önce bir oyun oyna!</p></div>';return;}
+
+  const records=[];
+  for(const key of keys){
+    const snap=await histRef.child(key).once('value');
+    if(snap.exists()) records.push(snap.val());
+  }
+  if(!records.length){el.innerHTML='<div class="card"><p class="tm" style="font-size:13px;">İstatistik için önce bir oyun oyna!</p></div>';return;}
+
+  const totalGames=records.length;
+  const totalFilms=records.reduce((s,r)=>s+(r.films||[]).length,0);
+
+  // Oyuncu istatistikleri (sadece bu kullanıcının oynadığı oyunlar)
+  const pm={};
+  records.forEach(r=>{
+    (r.players||[]).forEach(name=>{if(!pm[name])pm[name]={w:0,pr:0,pw:0,ts:0,cs:0};});
+    (r.films||[]).forEach((f,i)=>{
+      if(!pm[f.proposer])pm[f.proposer]={w:0,pr:0,pw:0,ts:0,cs:0};
+      pm[f.proposer].pr++;
+      if(i===0)pm[f.proposer].pw++;
+    });
+    if(r.winner){
+      if(!pm[r.winner.proposer])pm[r.winner.proposer]={w:0,pr:0,pw:0,ts:0,cs:0};
+      pm[r.winner.proposer].w++;
+    }
+    if(r.ratingsByPlayer){
+      Object.entries(r.ratingsByPlayer).forEach(([name,rs])=>{
+        if(!pm[name])pm[name]={w:0,pr:0,pw:0,ts:0,cs:0};
+        Object.values(rs||{}).forEach(v=>{pm[name].ts+=v;pm[name].cs++;});
+      });
+    }
+  });
+  const sp=Object.entries(pm).sort((a,b)=>b[1].w-a[1].w);
+
+  const fm={};
+  records.forEach(r=>(r.films||[]).forEach(f=>{
+    if(!fm[f.title])fm[f.title]={title:f.title,total:0,count:0,proposer:f.proposer,poster:f.poster||null};
+    fm[f.title].total+=f.avg;fm[f.title].count++;
+  }));
+  const sf=Object.values(fm).map(f=>({...f,avg:parseFloat((f.total/f.count).toFixed(2))})).sort((a,b)=>b.avg-a.avg).slice(0,10);
+  const proposed=Object.values(fm).sort((a,b)=>b.count-a.count).slice(0,5);
+
+  // Kendi istatistiklerim
+  const myName2=myName;
+  const myStats=pm[myName2]||{w:0,pr:0,pw:0,ts:0,cs:0};
+
+  el.innerHTML=`
+    <!-- Özet -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+      <div class="card" style="text-align:center;padding:14px;"><div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gld);">${totalGames}</div><div style="font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Oyun</div></div>
+      <div class="card" style="text-align:center;padding:14px;"><div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gld);">${totalFilms}</div><div style="font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Film</div></div>
+      <div class="card" style="text-align:center;padding:14px;"><div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gld);">${myStats.w}</div><div style="font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Kazanış</div></div>
+    </div>
+
+    <!-- Benim istatistiklerim -->
+    <div class="card" style="margin-bottom:12px;">
+      <div class="stitle">👤 ${myName2}'nin İstatistikleri</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="text-align:center;padding:10px;background:var(--sur2);border-radius:8px;">
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--gld);">${myStats.pr}</div>
+          <div style="font-size:9px;color:var(--mut);text-transform:uppercase;margin-top:2px;">Öneri</div>
+        </div>
+        <div style="text-align:center;padding:10px;background:var(--sur2);border-radius:8px;">
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--gld);">${myStats.pw}</div>
+          <div style="font-size:9px;color:var(--mut);text-transform:uppercase;margin-top:2px;">Kazanan Öneri</div>
+        </div>
+        ${myStats.cs>0?`<div style="text-align:center;padding:10px;background:var(--sur2);border-radius:8px;grid-column:span 2;">
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--gld);">${(myStats.ts/myStats.cs).toFixed(1)}</div>
+          <div style="font-size:9px;color:var(--mut);text-transform:uppercase;margin-top:2px;">Verilen Puan Ortalaması</div>
+        </div>`:''}
+      </div>
+    </div>
+
+    <!-- Oyuncu Sıralaması -->
+    <div class="card">
+      <div class="stitle">🏆 Oyuncu Sıralaması</div>
+      ${sp.map(([name,s],i)=>`
+        <div style="padding:9px 0;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;">
+          <div style="font-size:20px;min-width:28px;">${['🥇','🥈','🥉'][i]||'👤'}</div>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:${name===myName2?'700':'500'};color:${name===myName2?'var(--gld)':'inherit'};">${name}${name===myName2?' ★':''}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;">
+              <span style="font-size:10px;color:var(--mut);">🏆 ${s.w} kazanış</span>
+              <span style="font-size:10px;color:var(--mut);">🎬 ${s.pr} öneri</span>
+              ${s.cs>0?`<span style="font-size:10px;color:var(--mut);">⭐ Ort: ${(s.ts/s.cs).toFixed(1)}</span>`:''}
+            </div>
+          </div>
+          <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--gld);">${s.w}</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- En Yüksek Puanlı -->
+    <div class="card">
+      <div class="stitle">⭐ En Yüksek Puanlı Filmler</div>
+      ${sf.map((f,i)=>`
+        <div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--bdr);">
+          <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:900;color:${i===0?'var(--gld)':i===1?'#c0c0c0':i===2?'#cd7f32':'var(--mut)'};min-width:22px;">${i+1}</div>
+          ${f.poster?`<img src="${f.poster}" style="width:30px;height:42px;border-radius:4px;object-fit:cover;" onerror="this.style.display='none'">`:''}
+          <div style="flex:1;"><div style="font-size:12px;font-weight:600;">${safe(f.title||'')}</div><div style="font-size:10px;color:var(--mut);">✦ ${f.proposer} · ${f.count}x</div></div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:var(--gld);">${f.avg}</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- En Çok Önerilen -->
+    <div class="card">
+      <div class="stitle">🔁 En Çok Önerilen</div>
+      ${proposed.map((f,i)=>`
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bdr);">
+          <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:900;color:var(--mut);min-width:22px;">${i+1}</div>
+          <div style="flex:1;"><div style="font-size:12px;font-weight:600;">${safe(f.title||'')}</div><div style="font-size:10px;color:var(--mut);">✦ ${f.proposer} · Ort: ${f.avg}</div></div>
+          <div style="font-size:13px;font-weight:700;color:var(--acc);">${f.count}x</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function goHome(){
+  stopCountdown();
+  const panel=document.getElementById('pending-panel');
+  if(panel) panel.style.display='none';
+  showS('land');
+  landTab('new');
+  checkActiveRooms();
+}
+
+function leaveRoom(){
+  // Gerçekten odadan ayrıl
+  if(roomRef){
+    roomRef.child('players/'+myId).remove();
+    roomRef.off();roomRef=null;
+  }
+  roomCode='';isHost=false;
+  stopCountdown();
+  showS('land');
+  landTab('new');
+  checkActiveRooms();
+}
+
+async function checkActiveRooms(){
+  if(!myId) return;
+  try{
+  // Kullanıcının aktif odalarını kontrol et
+  const snap=await db.ref('rooms').orderByChild('phase').once('value');
+  const active=[];
+  snap.forEach(c=>{
+    const d=c.val();
+    if(d.players&&d.players[myId]&&d.phase!=='results'){
+      active.push({code:c.key,phase:d.phase,playerCount:Object.keys(d.players).length,isHost:d.host===myId});
+    }
+  });
+  const sec=document.getElementById('active-rooms-section');
+  const list=document.getElementById('active-rooms-list');
+  if(!sec||!list) return;
+  if(!active.length){sec.style.display='none';return;}
+  sec.style.display='';
+  const phaseNames={'lobby':'Lobi','propose':'Film Önerme','vote':'Oylama','rate':'Puanlama'};
+  list.innerHTML=active.map(r=>`
+    <div style="background:var(--sur2);border-radius:12px;padding:14px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;letter-spacing:4px;color:var(--gld);">${r.code}</div>
+        <div style="flex:1;">
+          <div style="font-size:11px;font-weight:600;color:var(--txt);">${phaseNames[r.phase]||r.phase}</div>
+          <div style="font-size:10px;color:var(--mut);">${r.playerCount} kişi · ${r.isHost?'Sen hostusun':'Üye'}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn bg" style="padding:10px;" onclick="rejoinRoom('${r.code}')">🎬 Odaya Git</button>
+        ${r.isHost
+          ?`<button class="btn bo" style="padding:10px;color:var(--red);border-color:var(--red);" onclick="closeRoom('${r.code}')">✕ Odayı Kapat</button>`
+          :`<button class="btn bo" style="padding:10px;color:var(--mut);" onclick="leaveRoomByCode('${r.code}')">← Odadan Çık</button>`
+        }
+      </div>
+    </div>`).join('');
+  }catch(e){
+    // Permission denied veya başka hata — sessizce geç
+    const sec=document.getElementById('active-rooms-section');
+    if(sec) sec.style.display='none';
+  }
+}
+
+async function closeRoom(code){
+  showModal({
+    icon:'🚪',
+    title:'Odayı Kapat',
+    desc:'Tüm oyuncular odadan çıkarılacak ve oyun silinecek. Bu işlem geri alınamaz.',
+    confirmText:'Evet, Kapat',
+    confirmColor:'danger',
+    onConfirm: async()=>{
+      await db.ref('rooms/'+code).remove();
+      checkActiveRooms();
+    }
+  });
+}
+
+async function leaveRoomByCode(code){
+  showModal({
+    icon:'🚶',
+    title:'Odadan Çık',
+    desc:'Bu odadan ayrılacaksın. Tekrar katılmak için oda koduna ihtiyacın olacak.',
+    confirmText:'Evet, Çık',
+    confirmColor:'danger',
+    onConfirm: async()=>{
+      await db.ref('rooms/'+code+'/players/'+myId).remove();
+      checkActiveRooms();
+    }
+  });
+}
+
+async function rejoinRoom(code){
+  const snap=await db.ref('rooms/'+code).once('value');
+  if(!snap.exists()){alert('Oda artık mevcut değil.');checkActiveRooms();return;}
+  const data=snap.val();
+  roomCode=code;
+  isHost=data.host===myId;
+  roomRef=db.ref('rooms/'+roomCode);
+  // Oyuncuyu tekrar ekle (yoksa)
+  if(!data.players||!data.players[myId]){
+    const isSpectator=data.phase!=='lobby';
+    await roomRef.child('players/'+myId).set({name:myName,isHost:false,joined:Date.now(),spectator:isSpectator});
+  }
+  if(data.phase==='lobby'){
+    if(isHost){
+      document.getElementById('display-room-code').textContent=roomCode;
+      showS('lobby');
+      listenLobby();
+    } else {
+      document.getElementById('waiting-room-code').textContent=roomCode;
+      showS('waiting');
+    }
+  } else if(data.phase==='propose'){
+    renderPropose();
+  } else if(data.phase==='vote'){
+    renderVote();
+  } else if(data.phase==='rate'){
+    renderRate();
+  } else if(data.phase==='results'){
+    renderResults();
+  }
+  listenGame();
+}
+
+// ===== MODAL =====
+let _modalCallback = null;
+
+function showModal({icon='⚠️', title, desc, confirmText='Onayla', confirmColor='var(--red)', cancelText='İptal', onConfirm}){
+  document.getElementById('modal-icon').textContent = icon;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-desc').textContent = desc;
+  const cb = document.getElementById('modal-confirm-btn');
+  cb.textContent = confirmText;
+  cb.style.background = confirmColor==='danger'
+    ? 'linear-gradient(135deg,#d64e4e,#e87070)'
+    : confirmColor==='gold'
+    ? 'linear-gradient(135deg,var(--gld),var(--gld2))'
+    : confirmColor;
+  cb.style.color = confirmColor==='gold' ? '#08080e' : '#fff';
+  cb.style.boxShadow = confirmColor==='danger' ? '0 4px 20px rgba(214,78,78,.25)' : '';
+  document.getElementById('modal-cancel-btn').textContent = cancelText;
+  _modalCallback = onConfirm;
+  document.getElementById('confirm-modal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(){
+  document.getElementById('confirm-modal').style.display = 'none';
+  document.body.style.overflow = '';
+  _modalCallback = null;
+}
+
+function modalConfirm(){
+  const cb = _modalCallback;
+  closeModal();
+  if(cb) cb();
+}
+
+</script>
+
+<!-- PENDING FLOATING PANEL -->
+<div id="pending-panel" style="display:none;position:fixed;top:16px;right:16px;z-index:9999;width:260px;">
+  <div id="pending-items"></div>
+</div>
+
+<!-- Onay Modalı -->
+<div id="confirm-modal" style="display:none;" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-icon" id="modal-icon">⚠️</div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-desc" id="modal-desc"></div>
+    <div class="modal-btns">
+      <button class="btn bo" onclick="closeModal()" id="modal-cancel-btn">İptal</button>
+      <button class="btn bg" id="modal-confirm-btn" onclick="modalConfirm()">Onayla</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
